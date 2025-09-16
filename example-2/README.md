@@ -1,3 +1,3 @@
 To run:
 
-docker exec -it l2c/example-2
+docker run -it l2c/example-2
