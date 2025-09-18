@@ -3,7 +3,7 @@ FROM continuumio/miniconda3:latest
 WORKDIR /app
 
 # Copy the source code to the work directory
-COPY {{ APP_DIR }}  /app
+COPY {{ APP_DIR }} run_tool.sh /app
 
 # Specify the CUDA Version to use
 ARG CUDA_VERSION="11.8"
