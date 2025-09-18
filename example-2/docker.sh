@@ -10,5 +10,4 @@ export DOCKER_BUILDKIT=1
 export DEBUG=${DEBUG:-""}
 
 # TODO - tag come from the script
-
 ${DEBUG} docker build --no-cache --progress=plain --tag l2c/example-2 .
