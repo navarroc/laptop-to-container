@@ -2,11 +2,10 @@ FROM continuumio/miniconda3:latest
 
 WORKDIR /app
 
-# TODO - the files here would get injected by the script
-#COPY run_tool.sh example2.py environment.yml /app
+# Copy the source code to the work directory
 COPY . /app
 
-# When this generates, we will need to get the environment name from tne environment.yml file
+# Create the Conda environment - assumes this will be in work directory
 RUN conda env create -f /app/environment.yml && \
     conda clean --all && \
     rm /app/environment.yml
