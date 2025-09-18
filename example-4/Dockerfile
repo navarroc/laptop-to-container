@@ -2,17 +2,21 @@ FROM continuumio/miniconda3:latest
 
 WORKDIR /app
 
-# TODO - the files here would get injected by the script
-#COPY run_tool.sh example4.py environment.yml /app
+# Copy the source code to the work directory
 COPY . /app
 
-# TODO allow CUDA version from environment
+# Specify the CUDA Version to use
+ARG CUDA_VERSION="11.8"
+ENV CONDA_OVERRIDE_CUDA=${CUDA_VERSION}
 
-# When this generates, we will need to get the environment name from tne environment.yml file
-RUN CONDA_OVERRIDE_CUDA="11.8" conda env create -f /app/environment.yml && \
+RUN echo "Building with CUDA version $CUDA_VERSION"
+
+# Create the environment based on the environment.yml file
+RUN CONDA_OVERRIDE_CUDA=${CUDA_VERSION} conda env create -f /app/environment.yml && \
     conda clean --all && \
     rm /app/environment.yml
 
+# Use this for debugging images
 #CMD ["tail", "-f", "/dev/null"]
 
 # Set default command to run when the container starts
