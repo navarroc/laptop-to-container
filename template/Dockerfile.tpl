@@ -3,7 +3,8 @@ FROM continuumio/miniconda3:latest
 WORKDIR /app
 
 # Copy the source code to the work directory
-COPY {{ APP_DIR }} run_tool.sh /app
+# Assumes the build context will set the path to copy from
+COPY . /app
 
 # Specify the CUDA Version to use
 ARG CUDA_VERSION="11.8"
@@ -16,8 +17,8 @@ RUN CONDA_OVERRIDE_CUDA=${CUDA_VERSION} conda env create -f /app/environment.yml
     conda clean --all && \
     rm /app/environment.yml
 
-# Use this for debugging images
-CMD ["tail", "-f", "/dev/null"]
+# Uncomment this for debugging images
+#CMD ["tail", "-f", "/dev/null"]
 
 # Set default command to run when the container starts
-#ENTRYPOINT ["./run_tool.sh"]
+ENTRYPOINT ["./run_tool.sh"]
