@@ -10,8 +10,7 @@ export DEBUG=${DEBUG:-""}
 APP_DIR="."
 APP_MAIN=""
 
-# TODO - get this from the environment.yml file
-APP_ENV_NAME=""
+APP_ENV_FILE=""
 DOCKER_TAG=""
 
 while getopts "a:d:e:m:" opt; do
@@ -23,7 +22,7 @@ while getopts "a:d:e:m:" opt; do
             DOCKER_TAG="$OPTARG"
 	    ;;
         e)
-            APP_ENV_NAME="$OPTARG"
+            APP_ENV_FILE="$OPTARG"
 	    ;;
         m)
             APP_MAIN="$OPTARG"
@@ -31,11 +30,6 @@ while getopts "a:d:e:m:" opt; do
     esac
 done
 
-echo "Using the follow script parameters"
-echo "The source directory of the source code to build is: $APP_DIR"
-echo "The name and path to the python executable inside the source directory is: $APP_MAIN"
-echo "The environment name to activate is: $APP_ENV_NAME"
-echo "The image tag to use for the docker image is: $DOCKER_TAG"
 
 DOCKER_FILE="Dockerfile"
 APP_DIR_PATH=""
@@ -43,6 +37,29 @@ APP_DIR_PATH=""
 if [[ "${APP_DIR: -1}" != "/" ]]; then
     APP_DIR_PATH="$APP_DIR/"
 fi
+
+# Get Environment file
+ENV_FILE_PATH="${APP_DIR_PATH}${APP_ENV_FILE}"
+
+
+if [[ ! -f "$ENV_FILE_PATH" ]]; then
+    echo "Error: Environment file '$ENV_FILE_PATH' not found."
+    exit 1
+fi
+
+# Find the name of the environment
+APP_ENV_NAME=$(grep "^name:" "$ENV_FILE_PATH" | awk '{print $2}')
+
+# Check that a name was found
+if [[ -z "$APP_ENV_NAME" ]]; then
+    echo "Error: Could not find 'name' attribute in '$ENV_FILE_PATH'."
+fi
+
+echo "Using the follow script parameters"
+echo "The source directory of the source code to build is: $APP_DIR"
+echo "The name and path to the python executable inside the source directory is: $APP_MAIN"
+echo "The environment name to activate is: $APP_ENV_NAME"
+echo "The image tag to use for the docker image is: $DOCKER_TAG"
 
 APP_MAIN_PATH="./$APP_MAIN"
 
@@ -60,5 +77,4 @@ chmod +x ${APP_DIR_PATH}run_tool.sh
 
 # Build the docker image
 ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
-
 
