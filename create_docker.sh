@@ -34,8 +34,11 @@ done
 DOCKER_FILE="Dockerfile"
 APP_DIR_PATH=""
 
+# Check if the path ends in a slash
 if [[ "${APP_DIR: -1}" != "/" ]]; then
     APP_DIR_PATH="$APP_DIR/"
+else
+    APP_DIR_PATH=$APP_DIR
 fi
 
 # Get Environment file
