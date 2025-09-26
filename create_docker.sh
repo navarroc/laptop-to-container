@@ -12,11 +12,15 @@ APP_MAIN=""
 
 APP_ENV_FILE=""
 DOCKER_TAG=""
+CUDA_VERSION=""
 
-while getopts "a:d:e:m:" opt; do
+while getopts "a:c:d:e:m:" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
+	    ;;
+        c)
+            CUDA_VERSION="$OPTARG"
 	    ;;
         d)
             DOCKER_TAG="$OPTARG"
@@ -79,5 +83,10 @@ sed -e "s|{{ APP_ENVIRONMENT }}|$APP_ENV_NAME|g" \
 chmod +x ${APP_DIR_PATH}run_tool.sh
 
 # Build the docker image
-${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+if [[ ! -z "$CUDA_VERSION" ]]; then
+    echo "The CUDA Version to build with is $CUDA_VERSION"
+    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg CUDA_VERSION="${CUDA_VERSION}" -f Dockerfile $APP_DIR
+else
+    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+fi
 
