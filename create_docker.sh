@@ -11,10 +11,14 @@ APP_DIR="."
 APP_MAIN=""
 
 APP_ENV_FILE=""
+
+# Assumes it contains project name/path for when we push to an image registry
 DOCKER_TAG=""
 CUDA_VERSION=""
 
-while getopts "a:c:d:e:m:" opt; do
+SERVER=""
+
+while getopts "a:c:d:e:hm:r:" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
@@ -28,12 +32,36 @@ while getopts "a:c:d:e:m:" opt; do
         e)
             APP_ENV_FILE="$OPTARG"
 	    ;;
+        h)
+            HELP=YES
+	    ;;
         m)
             APP_MAIN="$OPTARG"
+	    ;;
+        r)
+            SERVER="$OPTARG"
 	    ;;
     esac
 done
 
+if [ "$SERVER" == "" ]; then
+    HELP="YES"
+fi
+
+# TODO finish updating this, it's from createvm.sh
+if [ "$HELP" == "YES" ]; then
+    echo "Usage : $0 <-a app directory > <-d docker tag> <-e environment file> [-m python executable] [-r container registry] [-h]"
+    echo ""
+    echo "app directory : location of the source code"
+    echo "-a directory  : directory of the source code"
+    echo "-c cuda       : CUDA version to use"
+    echo "-d tag        : docker tag for the image."
+    echo "-e envfile    : environment file name"
+    echo "-h            : this help text"
+    echo "-m script     : python executable file"
+    echo "-r registry   : container registry to push image"
+    exit 0
+fi
 
 DOCKER_FILE="Dockerfile"
 APP_DIR_PATH=""
@@ -90,3 +118,11 @@ else
     ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
 fi
 
+# Update the image tag before pushing the image to the server
+${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
+
+# Login to image registry
+${DEBUG} docker login $SERVER
+
+# Push image to registry
+${DEBUG} docker push ${SERVER}/$DOCKER_TAG
