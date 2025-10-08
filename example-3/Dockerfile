@@ -4,7 +4,7 @@ ENV CONDA_DIR=/opt/conda
 ENV PATH=$CONDA_DIR/bin:$PATH
 
 ARG CUDA_VERSION="12.2"
-ENV CUDA_VERSIONa=
+ENV CUDA_VERSION=
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \

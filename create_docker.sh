@@ -48,7 +48,6 @@ if [ "$SERVER" == "" ]; then
     HELP="YES"
 fi
 
-# TODO finish updating this, it's from createvm.sh
 if [ "$HELP" == "YES" ]; then
     echo "Usage : $0 <-a app directory > <-d docker tag> <-e environment file> [-m python executable] [-r container registry] [-h]"
     echo ""
@@ -91,16 +90,19 @@ if [[ -z "$APP_ENV_NAME" ]]; then
 fi
 
 echo "Using the follow script parameters"
-echo "The source directory of the source code to build is: $APP_DIR"
+echo "The source directory to build is: $APP_DIR"
 echo "The name and path to the python executable inside the source directory is: $APP_MAIN"
 echo "The environment name to activate is: $APP_ENV_NAME"
 echo "The image tag to use for the docker image is: $DOCKER_TAG"
+echo "The server to push the final container is: $SERVER"
 
 APP_MAIN_PATH="./$APP_MAIN"
 
+# Copy the template to a Dockerfile
+# Nothing needs to be updated since the build context will be the APP_DIR the user sets
 cp template/Dockerfile.tpl Dockerfile
 
-# Update the run script with user settings
+# Update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
 # This will pass in all command line arguments to the tool
 sed -e "s|{{ APP_ENVIRONMENT }}|$APP_ENV_NAME|g" \
