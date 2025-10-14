@@ -1,8 +1,6 @@
+# Specify the base CUDA version to build from
 ARG BASE_IMAGE=nvidia/cuda:11.8.0-devel-ubuntu22.04
 FROM $BASE_IMAGE
-#FROM nvidia/cuda:12.2.0-devel-ubuntu22.04
-#FROM nvidia/cuda:11.8.0-devel-ubuntu22.04
-RUN echo "Building on ${BASE_IMAGE}"
 
 RUN apt-get update && apt-get install -y \
     python3 \

@@ -15,6 +15,9 @@ APP_ENV_FILE=""
 # Assumes it contains project name/path for when we push to an image registry
 DOCKER_TAG=""
 CUDA_VERSION=""
+BASE_IMAGE="nvidia/cuda:11.8.0-devel-ubuntu22.04"
+#BASE_IMAGE="nvidia/cuda:12.2.0-devel-ubuntu22.04"
+
 
 SERVER=""
 
@@ -106,7 +109,8 @@ chmod +x ${APP_DIR_PATH}run_tool.sh
 if [[ ! -z "$CUDA_VERSION" ]]; then
     # TODO we can switch base images by cuda version here with conditionals
     echo "The CUDA Version to build with is $CUDA_VERSION"
-    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+    echo "The base image to use ise $BASE_IMAGE"
+    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg BASE_IMAGE="${BASE_IMAGE}" -f Dockerfile $APP_DIR
     #${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg CUDA_VERSION="${CUDA_VERSION}" -f Dockerfile $APP_DIR
 else
     ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
