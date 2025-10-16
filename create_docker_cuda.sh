@@ -16,7 +16,6 @@ APP_ENV_FILE=""
 DOCKER_TAG=""
 CUDA_VERSION=""
 BASE_IMAGE="nvidia/cuda:11.8.0-devel-ubuntu22.04"
-#BASE_IMAGE="nvidia/cuda:12.2.0-devel-ubuntu22.04"
 
 
 SERVER=""
@@ -48,6 +47,10 @@ while getopts "a:c:d:e:hm:r:" opt; do
 done
 
 if [ "$SERVER" == "" ]; then
+    HELP="YES"
+fi
+
+if [ "$CUDA_VERSION" == "" ]; then
     HELP="YES"
 fi
 
@@ -86,6 +89,7 @@ fi
 
 echo "Using the follow script parameters"
 echo "The source directory to build is: $APP_DIR"
+echo "The CUDA version to build is: $CUDA_VERSION"
 echo "The name and path to the python executable inside the source directory is: $APP_MAIN"
 echo "The image tag to use for the docker image is: $DOCKER_TAG"
 echo "The server to push the final container is: $SERVER"
@@ -105,22 +109,30 @@ sed -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" \
 # Make the run script executable
 chmod +x ${APP_DIR_PATH}run_tool.sh
 
-# Build the docker image
-if [[ ! -z "$CUDA_VERSION" ]]; then
-    # TODO we can switch base images by cuda version here with conditionals
-    echo "The CUDA Version to build with is $CUDA_VERSION"
-    echo "The base image to use ise $BASE_IMAGE"
-    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg BASE_IMAGE="${BASE_IMAGE}" -f Dockerfile $APP_DIR
-    #${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg CUDA_VERSION="${CUDA_VERSION}" -f Dockerfile $APP_DIR
-else
-    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+# TODO add more versions - it's unclear how important it is for this list to be exhaustive or perhaps more dynamic
+if [ "$CUDA_VERSION" == "12.2" ]; then
+    BASE_IMAGE="nvidia/cuda:12.2.0-devel-ubuntu22.04"
+elif [ "$CUDA_VERSION" == "12.4" ]; then
+    BASE_IMAGE="nvidia/cuda:12.4.0-devel-ubuntu22.04"
+elif [ "$CUDA_VERSION" == "12.5" ]; then
+    BASE_IMAGE="nvidia/cuda:12.5.0-devel-ubuntu22.04"
+elif [ "$CUDA_VERSION" == "12.6" ]; then
+    BASE_IMAGE="nvidia/cuda:12.6.0-devel-ubuntu22.04"
+elif [ "$CUDA_VERSION" == "13.0" ]; then
+    BASE_IMAGE="nvidia/cuda:13.0.0-devel-ubuntu24.04"
+elif [ "$CUDA_VERSION" == "13.0.1" ]; then
+    BASE_IMAGE="nvidia/cuda:13.0.1-devel-ubuntu24.04"
 fi
 
+# Build the docker image
+echo "The base CUDA image to use is $BASE_IMAGE"
+${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg BASE_IMAGE="${BASE_IMAGE}" -f Dockerfile $APP_DIR
+
 # Update the image tag before pushing the image to the server
-#${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
+${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
 
 # Login to image registry
-#${DEBUG} docker login $SERVER
+${DEBUG} docker login $SERVER
 
 # Push image to registry
-#${DEBUG} docker push ${SERVER}/$DOCKER_TAG
+${DEBUG} docker push ${SERVER}/$DOCKER_TAG

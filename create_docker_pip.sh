@@ -14,7 +14,6 @@ APP_ENV_FILE=""
 
 # Assumes it contains project name/path for when we push to an image registry
 DOCKER_TAG=""
-CUDA_VERSION=""
 
 SERVER=""
 
@@ -22,9 +21,6 @@ while getopts "a:c:d:e:hm:r:" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
-	    ;;
-        c)
-            CUDA_VERSION="$OPTARG"
 	    ;;
         d)
             DOCKER_TAG="$OPTARG"
@@ -53,7 +49,6 @@ if [ "$HELP" == "YES" ]; then
     echo ""
     echo "app directory : location of the source code"
     echo "-a directory  : directory of the source code"
-    echo "-c cuda       : CUDA version to use"
     echo "-d tag        : docker tag for the image."
     echo "-e envfile    : environment file name"
     echo "-h            : this help text"
@@ -103,18 +98,13 @@ sed -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" \
 chmod +x ${APP_DIR_PATH}run_tool.sh
 
 # Build the docker image
-if [[ ! -z "$CUDA_VERSION" ]]; then
-    echo "The CUDA Version to build with is $CUDA_VERSION"
-    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg CUDA_VERSION="${CUDA_VERSION}" -f Dockerfile $APP_DIR
-else
-    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
-fi
+${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
 
 # Update the image tag before pushing the image to the server
-#${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
+${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
 
 # Login to image registry
-#${DEBUG} docker login $SERVER
+${DEBUG} docker login $SERVER
 
 # Push image to registry
-#${DEBUG} docker push ${SERVER}/$DOCKER_TAG
+${DEBUG} docker push ${SERVER}/$DOCKER_TAG
