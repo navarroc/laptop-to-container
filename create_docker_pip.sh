@@ -40,10 +40,6 @@ while getopts "a:c:d:e:hm:r:" opt; do
     esac
 done
 
-if [ "$SERVER" == "" ]; then
-    HELP="YES"
-fi
-
 if [ "$HELP" == "YES" ]; then
     echo "Usage : $0 <-a app directory > <-d docker tag> <-e environment file> [-m python executable] [-r container registry] [-h]"
     echo ""

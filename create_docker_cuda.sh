@@ -46,10 +46,6 @@ while getopts "a:c:d:e:hm:r:" opt; do
     esac
 done
 
-if [ "$SERVER" == "" ]; then
-    HELP="YES"
-fi
-
 if [ "$CUDA_VERSION" == "" ]; then
     HELP="YES"
 fi
