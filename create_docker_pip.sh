@@ -40,10 +40,6 @@ while getopts "a:c:d:e:hm:r:" opt; do
     esac
 done
 
-if [ "$SERVER" == "" ]; then
-    HELP="YES"
-fi
-
 if [ "$HELP" == "YES" ]; then
     echo "Usage : $0 <-a app directory > <-d docker tag> <-e environment file> [-m python executable] [-r container registry] [-h]"
     echo ""
@@ -100,11 +96,16 @@ chmod +x ${APP_DIR_PATH}run_tool.sh
 # Build the docker image
 ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
 
-# Update the image tag before pushing the image to the server
-${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
+if [[ ! -z "$SERVER" ]]; then
 
-# Login to image registry
-${DEBUG} docker login $SERVER
+    # Update the image tag before pushing the image to the server
+    ${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
 
-# Push image to registry
-${DEBUG} docker push ${SERVER}/$DOCKER_TAG
+    # Login to image registry
+    ${DEBUG} docker login $SERVER
+
+    # Push image to registry
+    ${DEBUG} docker push ${SERVER}/$DOCKER_TAG
+else
+    echo "No container registry specified, skipping publication step"
+fi

@@ -46,10 +46,6 @@ while getopts "a:c:d:e:hm:r:" opt; do
     esac
 done
 
-if [ "$SERVER" == "" ]; then
-    HELP="YES"
-fi
-
 if [ "$CUDA_VERSION" == "" ]; then
     HELP="YES"
 fi
@@ -128,11 +124,16 @@ fi
 echo "The base CUDA image to use is $BASE_IMAGE"
 ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg BASE_IMAGE="${BASE_IMAGE}" -f Dockerfile $APP_DIR
 
-# Update the image tag before pushing the image to the server
-${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
+if [[ ! -z "$SERVER" ]]; then
 
-# Login to image registry
-${DEBUG} docker login $SERVER
+    # Update the image tag before pushing the image to the server
+    ${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
 
-# Push image to registry
-${DEBUG} docker push ${SERVER}/$DOCKER_TAG
+    # Login to image registry
+    ${DEBUG} docker login $SERVER
+
+    # Push image to registry
+    ${DEBUG} docker push ${SERVER}/$DOCKER_TAG
+else
+    echo "No container registry specified, skipping publication step"
+fi
