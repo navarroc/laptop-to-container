@@ -120,11 +120,16 @@ else
     ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
 fi
 
-# Update the image tag before pushing the image to the server
-${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
+if [[ ! -z "$SERVER" ]]; then
 
-# Login to image registry
-${DEBUG} docker login $SERVER
+    # Update the image tag before pushing the image to the server
+    ${DEBUG} docker tag $DOCKER_TAG ${SERVER}/$DOCKER_TAG
 
-# Push image to registry
-${DEBUG} docker push ${SERVER}/$DOCKER_TAG
+    # Login to image registry
+    ${DEBUG} docker login $SERVER
+
+    # Push image to registry
+    ${DEBUG} docker push ${SERVER}/$DOCKER_TAG
+else
+    echo "No container registry specified, skipping publication step"
+fi
