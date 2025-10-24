@@ -2,34 +2,40 @@
 
 # TODO default to empty after testing
 # use DEBUG=echo ./create_docker.sh to print all commands
-export DEBUG=${DEBUG:-"echo"}
+export DEBUG=${DEBUG:-""}
 
 SERVER=""
 
 # WORKDIR inside docker container
 APP_DIR=""
-
 DOCKER_TAG="latest"
-
 IMAGE_NAME=""
+ACCOUNT_NAME=""
+PARTITION=""
 
-while getopts "a:di:hm:r:" opt; do
+while getopts "a:d:h:i:m:p:r:w:" opt; do
 
     case $opt in
         a)
-            APP_DIR="$OPTARG"
+            ACCOUNT_NAME="$OPTARG"
         ;;
         d)
             DOCKER_TAG="$OPTARG"
         ;;
-        i)
-            IMAGE_NAME="$OPTARG"
-        ;;
         h)
             HELP=YES
         ;;
+        i)
+            IMAGE_NAME="$OPTARG"
+        ;;
+        p)
+            PARTITION="$OPTARG"
+        ;;
         r)
             SERVER="$OPTARG"
+        ;;
+        w)
+            APP_DIR="$OPTARG"
         ;;
     esac
 done
@@ -37,15 +43,23 @@ done
 if [ "$IMAGE_NAME" == "" ]; then
     HELP="YES"
 fi
+if [ "$ACCOUNT_NAME" == "" ]; then
+    HELP="YES"
+fi
+if [ "$PARTITION" == "" ]; then
+    HELP="YES"
+fi
 
 if [ "$HELP" == "YES" ]; then
-    echo "Usage : $0 <-a app WORKDIR directory > <-d docker tag> <-e environment file> [-r container registry] [-h]"
+    echo "Usage : $0 <-w app WORKDIR directory > <-d docker tag> [-r container registry] [-h]"
     echo ""
-    echo "-a directory  : WORKDIR directory of container image"
+    echo "-a account    : Account name to run job under "
     echo "-d tag        : docker tag of the image to pull, default is latest."
     echo "-h            : this help text"
     echo "-i image      : Container image to pull from registry"
+    echo "-p partition  : partition requested for the job"
     echo "-r registry   : container registry to pull image"
+    echo "-w directory  : WORKDIR directory of container image"
     exit 0
 fi
 
@@ -55,14 +69,15 @@ fi
 echo "Server is: $SERVER"
 echo "Image is $IMAGE_NAME"
 echo "DOCKER tag is $DOCKER_TAG"
+echo "Account name to run under is $ACCOUNT_NAME"
+echo "Partition to run job under is $PARTITION"
 
 FULL_IMAGE_PATH=""
 
 if [[ "${SERVER: -1}" != "/" ]]; then
-    echo "test server missing slash"
+    # Add trailing slash
     FULL_IMAGE_PATH="$SERVER/$IMAGE_NAME:$DOCKER_TAG"
 else
-    echo "test server ends in slash"
     FULL_IMAGE_PATH=$SERVER$IMAGE_NAME:$DOCKER_TAG
 fi
 
@@ -77,11 +92,9 @@ SIF_IMAGE_NAME="${IMAGE_NAME}_${DOCKER_TAG}.sif"
 echo "SIF Image Name: $SIF_IMAGE_NAME"
 
 # Run container image
-# TODO run commands should be configured from the script
+# TODO we could add more configuration here, but since this is for testing, it might not be useful
 if [ "$APP_DIR" != "" ]; then
-    $DEBUG srun -A ncsa-ic --partition=IllinoisComputes --time=00:05:00 --nodes=1 --ntasks-per-node=1 --pty apptainer run --cwd $APP_DIR l2c-example-1_latest.sif
+    $DEBUG srun -A $ACCOUNT_NAME --partition=$PARTITION --time=00:05:00 --nodes=1 --ntasks-per-node=1 --pty apptainer run --cwd $APP_DIR $SIF_IMAGE_NAME
 else
-    $DEBUG srun -A ncsa-ic --partition=IllinoisComputes --time=00:05:00 --nodes=1 --ntasks-per-node=1 --pty apptainer run l2c-example-1_latest.sif
+    $DEBUG srun -A $ACCOUNT_NAME --partition=$PARTITION --time=00:05:00 --nodes=1 --ntasks-per-node=1 --pty apptainer run $SIF_IMAGE_NAME
 fi
-
-
