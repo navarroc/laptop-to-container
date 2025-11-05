@@ -21,15 +21,15 @@ own Dockerfile.
 
 ```
 
-| Parameter | Description                                                 | Default |
-|-----------|-------------------------------------------------------------|---------|
-| `-a`      | Path to the source code folder                              | `N/A`   |
-| `-c`      | CUDA version to use                                         | `11.8`  |
-| `-d`      | Tag for generated docker image                              | `N/A`   |
-| `-e`      | Name of the environment yaml file in the source code folder | `N/A`   |
-| `-h`      | Print help                                                  | `N/A`   |
-| `-m`      | Python file containing the main method                      | `N/A`   |
-| `-r`      | Registry to public the container image                      | `None`  |
+| Parameter | Description                                                 | Default  |
+|-----------|-------------------------------------------------------------|----------|
+| `-a`      | Path to the source code folder                              | `N/A`    |
+| `-c`      | CUDA version to use                                         | `11.8`   |
+| `-d`      | Tag for generated docker image                              | `latest` |
+| `-e`      | Name of the environment yaml file in the source code folder | `N/A`    |
+| `-h`      | Print help                                                  | `N/A`    |
+| `-m`      | Python file containing the main method                      | `N/A`    |
+| `-r`      | Registry to publish the container image                     | `None`   |
 
 To run the image, do the following:
 
@@ -45,15 +45,15 @@ docker run -it l2c/example-1
 
 ```
 
-| Parameter | Description                                                                        | Default |
-|-----------|------------------------------------------------------------------------------------|---------|
-| `-a`      | Path to the source code folder                                                     | `N/A`   |
-| `-c`      | CUDA version to use                                                                | `11.8`  |
-| `-d`      | Tag for generated docker image                                                     | `N/A`   |
-| `-e`      | Name of the pip environment file in the source code folder (e.g. requirements.txt) | `N/A`   |
-| `-h`      | Print help                                                                         | `N/A`   |
-| `-m`      | Python file containing the main method                                             | `N/A`   |
-| `-r`      | Registry to public the container image                                             | `None`  |
+| Parameter | Description                                                                        | Default  |
+|-----------|------------------------------------------------------------------------------------|----------|
+| `-a`      | Path to the source code folder                                                     | `N/A`    |
+| `-c`      | CUDA version to use                                                                | `11.8`   |
+| `-d`      | Tag for generated docker image                                                     | `latest` |
+| `-e`      | Name of the pip environment file in the source code folder (e.g. requirements.txt) | `N/A`    |
+| `-h`      | Print help                                                                         | `N/A`    |
+| `-m`      | Python file containing the main method                                             | `N/A`    |
+| `-r`      | Registry to publish the container image                                            | `None`   |
 
 To run the image, do the following:
 
@@ -71,17 +71,49 @@ This is a ML example using LinearRegression that doesn't need CUDA.
 
 ```
 
-| Parameter | Description                                                                        | Default |
-|-----------|------------------------------------------------------------------------------------|---------|
-| `-a`      | Path to the source code folder                                                     | `N/A`   |
-| `-d`      | Tag for generated docker image                                                     | `N/A`   |
-| `-e`      | Name of the pip environment file in the source code folder (e.g. requirements.txt) | `N/A`   |
-| `-h`      | Print help                                                                         | `N/A`   |
-| `-m`      | Python file containing the main method                                             | `N/A`   |
-| `-r`      | Registry to public the container image                                             | `None`  |
+| Parameter | Description                                                                        | Default  |
+|-----------|------------------------------------------------------------------------------------|----------|
+| `-a`      | Path to the source code folder                                                     | `N/A`    |
+| `-d`      | Tag for generated docker image                                                     | `latest` |
+| `-e`      | Name of the pip environment file in the source code folder (e.g. requirements.txt) | `N/A`    |
+| `-h`      | Print help                                                                         | `N/A`    |
+| `-m`      | Python file containing the main method                                             | `N/A`    |
+| `-r`      | Registry to publish the container image                                            | `None`   |
 
 To run the image, do the following:
 
 ```
 docker run -it l2c/example-6
 ```
+
+### Running on Campus Cluster or Delta
+
+If you are pulling from an external registry, then you will need to login to the container registry first.
+This will create a local token.
+
+```bash
+apptainer registry login --username <username> docker://ghcr.io
+```
+
+```bash
+./run_apptainer.sh -a <account> -p cpu -w /app -i l2c-example-1 -r ghcr.io/navarroc
+```
+
+```bash
+./run_apptainer.sh -a <account> -p cpu -w /app -i l2c-example-2 -r ghcr.io/navarroc
+```
+
+```bash
+./run_apptainer.sh -a <account> -p cpu -w /app -b "--bind /path/to/output:/app/outputs" -i l2c-example-5 -r ghcr.io/navarroc eval --content-image images/content-images/amber.jpg --model saved_models/mosaic.pth --output-image /app/outputs/output-normal2.jpg
+```
+
+| Parameter | Description                                         | Default  |
+|-----------|-----------------------------------------------------|----------|
+| `-a`      | Account to submit job under                         | `N/A`    |
+| `-b`      | Bindings to mount when running the image            | `N/A`    |
+| `-d`      | Tag of  container to run                            | `latest` |
+| `-h`      | Print help                                          | `N/A`    |
+| `-i`      | Name of image to run                                | `N/A`    |
+| `-p`      | Partition to run image                              | `N/A`    |
+| `-r`      | Registry to pull the container image                | `None`   |
+| `-w`      | Container Work directory where application is       | `None`   |

@@ -39,9 +39,6 @@ while getopts "a:b:d:h:i:m:p:r:w:" opt; do
         r)
             SERVER="$OPTARG"
         ;;
-        u)
-            USERNAME="$OPTARG"
-        ;;
         w)
             APP_DIR="$OPTARG"
         ;;
