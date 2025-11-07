@@ -107,11 +107,15 @@ apptainer registry login --username <username> docker://ghcr.io
 ./run_apptainer.sh -a <account> -p cpu -w /app -b "--bind /path/to/output:/app/outputs" -i l2c-example-5 -r ghcr.io/navarroc eval --content-image images/content-images/amber.jpg --model saved_models/mosaic.pth --output-image /app/outputs/output-normal2.jpg
 ```
 
+In the above example, /path/to should be replaced with the path on your account where outputs should be written so
+the are available outside the container.
+
 | Parameter | Description                                         | Default  |
 |-----------|-----------------------------------------------------|----------|
 | `-a`      | Account to submit job under                         | `N/A`    |
 | `-b`      | Bindings to mount when running the image            | `N/A`    |
 | `-d`      | Tag of  container to run                            | `latest` |
+| `-g`      | Number of GPUs to request                           | `0` |
 | `-h`      | Print help                                          | `N/A`    |
 | `-i`      | Name of image to run                                | `N/A`    |
 | `-p`      | Partition to run image                              | `N/A`    |

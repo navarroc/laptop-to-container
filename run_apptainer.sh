@@ -14,8 +14,9 @@ ACCOUNT_NAME=""
 PARTITION=""
 # Any mounts to bind to the container
 BINDINGS=""
+NUM_GPUS=0
 
-while getopts "a:b:d:h:i:m:p:r:w:" opt; do
+while getopts "a:b:d:g:h:i:m:p:r:w:" opt; do
 
     case $opt in
         a)
@@ -26,6 +27,9 @@ while getopts "a:b:d:h:i:m:p:r:w:" opt; do
         ;;
         d)
             DOCKER_TAG="$OPTARG"
+        ;;
+        g)
+            NUM_GPUS="$OPTARG"
         ;;
         h)
             HELP=YES
@@ -68,6 +72,7 @@ if [ "$HELP" == "YES" ]; then
     echo ""
     echo "-a account    : Account name to run job under "
     echo "-d tag        : docker tag of the image to pull, default is latest."
+    echo "-g gpus       : number of gpus to request (default None)"
     echo "-h            : this help text"
     echo "-i image      : Container image to pull from registry"
     echo "-p partition  : partition requested for the job"
@@ -127,4 +132,4 @@ fi
 #    $DEBUG srun -A $ACCOUNT_NAME --partition=$PARTITION --time=00:05:00 --nodes=1 --mem=10g --ntasks-per-node=1 --pty apptainer run $SIF_IMAGE_NAME
 #fi
 
-$DEBUG srun -A $ACCOUNT_NAME --partition=$PARTITION --time=00:05:00 --nodes=1 --mem=10g --ntasks-per-node=1 --pty apptainer run $APPTAINER_EXTRAS $SIF_IMAGE_NAME $IMAGE_CLI
+$DEBUG srun -A $ACCOUNT_NAME --partition=$PARTITION --time=00:05:00 --nodes=1 --mem=10g --ntasks-per-node=1 --gpus=$NUM_GPUS --pty apptainer run $APPTAINER_EXTRAS $SIF_IMAGE_NAME $IMAGE_CLI
