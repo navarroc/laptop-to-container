@@ -86,7 +86,7 @@ To run the image, do the following:
 docker run -it l2c/example-6
 ```
 
-### Running on Campus Cluster or Delta
+### Running on Campus Cluster, Delta or DeltaAI
 
 If you are pulling from an external registry, then you will need to login to the container registry first.
 This will create a local token.
@@ -110,6 +110,8 @@ apptainer registry login --username <username> docker://ghcr.io
 In the above example, /path/to should be replaced with the path on your account where outputs should be written so
 the are available outside the container.
 
+For DeltaAI, you will need to specify 1 or more GPUs or the job will not run.
+
 | Parameter | Description                                         | Default  |
 |-----------|-----------------------------------------------------|----------|
 | `-a`      | Account to submit job under                         | `N/A`    |
@@ -121,3 +123,5 @@ the are available outside the container.
 | `-p`      | Partition to run image                              | `N/A`    |
 | `-r`      | Registry to pull the container image                | `None`   |
 | `-w`      | Container Work directory where application is       | `None`   |
+
+
