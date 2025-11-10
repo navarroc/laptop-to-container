@@ -133,7 +133,8 @@ if [ "$PLATFORM" == "linux/amd64"]; then
 else
     # Assumption is a buildx server is already setup and ready
     export DOCKER_CLI_EXPERIMENTAL=enabled
-     ${DEBUG} docker buildx build --no-cache --platform linux/arm64 --load --progress=plain -t $DOCKER_TAG --build-arg BASE_IMAGE="${BASE_IMAGE}" -f Dockerfile $APP_DIR
+    ${DEBUG} docker buildx build --no-cache --platform linux/arm64 --load --progress=plain -t $DOCKER_TAG --build-arg BASE_IMAGE="${BASE_IMAGE}" -f Dockerfile $APP_DIR
+fi
 
 if [[ ! -z "$SERVER" ]]; then
 
