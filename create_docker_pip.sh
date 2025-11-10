@@ -100,10 +100,11 @@ sed -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" \
 chmod +x ${APP_DIR_PATH}run_tool.sh
 
 # Build the docker image
-if [ "$PLATFORM" == "linux/amd64"]; then
+if [ "$PLATFORM" == "linux/amd64" ]; then
     ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
 else
     # Assumption is a buildx server is already setup and ready
+    export DOCKER_CLI_EXPERIMENTAL=enabled
     ${DEBUG} docker buildx build --platform $PLATFORM --load --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
 fi
 

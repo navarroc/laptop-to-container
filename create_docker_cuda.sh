@@ -127,7 +127,7 @@ fi
 # Build the docker image
 echo "The base CUDA image to use is $BASE_IMAGE"
 
-if [ "$PLATFORM" == "linux/amd64"]; then
+if [ "$PLATFORM" == "linux/amd64" ]; then
     ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg BASE_IMAGE="${BASE_IMAGE}" -f Dockerfile $APP_DIR
 else
     # Assumption is a buildx server is already setup and ready
