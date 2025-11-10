@@ -9,6 +9,7 @@ export DEBUG=${DEBUG:-""}
 # TODO add more documentation
 APP_DIR="."
 APP_MAIN=""
+PLATFORM="linux/amd64"
 
 APP_ENV_FILE=""
 
@@ -20,29 +21,32 @@ BASE_IMAGE="nvidia/cuda:11.8.0-devel-ubuntu22.04"
 
 SERVER=""
 
-while getopts "a:c:d:e:hm:r:" opt; do
+while getopts "a:b:c:d:e:hm:p:r:" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
-	    ;;
+	          ;;
         c)
             CUDA_VERSION="$OPTARG"
-	    ;;
+	          ;;
         d)
             DOCKER_TAG="$OPTARG"
-	    ;;
+	          ;;
         e)
             APP_ENV_FILE="$OPTARG"
-	    ;;
+	          ;;
         h)
             HELP=YES
-	    ;;
+	          ;;
         m)
             APP_MAIN="$OPTARG"
-	    ;;
+	          ;;
+        p)
+            PLATFORM="$OPTARG"
+	          ;;
         r)
             SERVER="$OPTARG"
-	    ;;
+	          ;;
     esac
 done
 
@@ -60,6 +64,7 @@ if [ "$HELP" == "YES" ]; then
     echo "-e envfile    : environment file name"
     echo "-h            : this help text"
     echo "-m script     : python executable file"
+    echo "-p platform   : build platform"
     echo "-r registry   : container registry to push image"
     exit 0
 fi
@@ -122,7 +127,13 @@ fi
 
 # Build the docker image
 echo "The base CUDA image to use is $BASE_IMAGE"
-${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg BASE_IMAGE="${BASE_IMAGE}" -f Dockerfile $APP_DIR
+
+if [ "$PLATFORM" == "linux/amd64"]; then
+    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg BASE_IMAGE="${BASE_IMAGE}" -f Dockerfile $APP_DIR
+else
+    # Assumption is a buildx server is already setup and ready
+    export DOCKER_CLI_EXPERIMENTAL=enabled
+     ${DEBUG} docker buildx build --no-cache --platform linux/arm64 --load --progress=plain -t $DOCKER_TAG --build-arg BASE_IMAGE="${BASE_IMAGE}" -f Dockerfile $APP_DIR
 
 if [[ ! -z "$SERVER" ]]; then
 

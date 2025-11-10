@@ -45,15 +45,16 @@ docker run -it l2c/example-1
 
 ```
 
-| Parameter | Description                                                                        | Default  |
-|-----------|------------------------------------------------------------------------------------|----------|
-| `-a`      | Path to the source code folder                                                     | `N/A`    |
-| `-c`      | CUDA version to use                                                                | `11.8`   |
-| `-d`      | Tag for generated docker image                                                     | `latest` |
-| `-e`      | Name of the pip environment file in the source code folder (e.g. requirements.txt) | `N/A`    |
-| `-h`      | Print help                                                                         | `N/A`    |
-| `-m`      | Python file containing the main method                                             | `N/A`    |
-| `-r`      | Registry to publish the container image                                            | `None`   |
+| Parameter | Description                                                                        | Default       |
+|-----------|------------------------------------------------------------------------------------|---------------|
+| `-a`      | Path to the source code folder                                                     | `N/A`         |
+| `-c`      | CUDA version to use                                                                | `11.8`        |
+| `-d`      | Tag for generated docker image                                                     | `latest`      |
+| `-e`      | Name of the pip environment file in the source code folder (e.g. requirements.txt) | `N/A`         |
+| `-h`      | Print help                                                                         | `N/A`         |
+| `-m`      | Python file containing the main method                                             | `N/A`         |
+| `-p`      | Build platform                                                                     | `linux/amd64` |
+| `-r`      | Registry to publish the container image                                            | `None`        |
 
 To run the image, do the following:
 
