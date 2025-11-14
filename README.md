@@ -16,9 +16,23 @@ own Dockerfile.
 ### Building with Conda
 
 ```bash
+./create_docker.sh -a example-1 -d l2c/example-1 -e environment.yml -p linux/arm64 -m example1.py
+```
 
-./create_docker.sh -a example-1 -d l2c/example-1 -e environment.yml -m example1.py
+```bash
+./create_docker.sh -a example-2 -d l2c/example-2 -e environment.yml -m example2.py
+```
 
+```bash
+./create_docker.sh -a example-3 -d l2c/example-3 -e environment.yml -m example3.py
+```
+
+```bash
+./create_docker.sh -a example-4 -d l2c/example-4 -e environment.yml -m example4.py
+```
+
+```bash
+./create_docker.sh -a example-5 -d l2c/example-5 -e environment.yml -m neural_style/neural_style.py
 ```
 
 | Parameter | Description                                                 | Default       |
@@ -41,9 +55,10 @@ docker run -it l2c/example-1
 ### Building with Pip/CUDA
 
 ```bash
-
-./create_docker_cuda.sh -a example-8 -d l2c/example-8 -e requirements.txt -m example8.py -c 11.8
-
+./create_docker_cuda.sh -a example-8 -d l2c/example-8 -e requirements.txt -m example8.py -p linux/arm64 -c 11.8
+```
+```bash
+./create_docker_cuda.sh -a example-9 -d l2c/example-9 -e requirements.txt -m neural_style/neural_style.p -c 11.8
 ```
 
 | Parameter | Description                                                                        | Default       |
@@ -68,9 +83,10 @@ docker run -it l2c/example-8
 This is a ML example using LinearRegression that doesn't need CUDA.
 
 ```bash
-
-./create_docker_pip.sh -a example-6 -d l2c/example-6 -e requirements.txt -m example6.py
-
+./create_docker_pip.sh -a example-6 -d l2c/example-6 -e requirements.txt -p linux/arm64 -m example6.py
+```
+```bash
+./create_docker_pip.sh -a example-7 -d l2c/example-7 -e requirements.txt -m example7.py
 ```
 
 | Parameter | Description                                                                        | Default       |
@@ -88,6 +104,7 @@ To run the image, do the following:
 ```
 docker run -it l2c/example-6
 ```
+
 
 ### Running on Campus Cluster, Delta or DeltaAI
 

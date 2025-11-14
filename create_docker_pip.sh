@@ -99,6 +99,9 @@ sed -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" \
 # Make the run script executable
 chmod +x ${APP_DIR_PATH}run_tool.sh
 
+# Build platform
+echo "Building for $PLATFORM"
+
 # Build the docker image
 if [ "$PLATFORM" == "linux/amd64" ]; then
     ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
