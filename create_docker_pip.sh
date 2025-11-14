@@ -9,34 +9,39 @@ export DEBUG=${DEBUG:-""}
 # TODO add more documentation
 APP_DIR="."
 APP_MAIN=""
-
 APP_ENV_FILE=""
+
+# Platform to build, default is linux/amd64
+PLATFORM="linux/amd64"
 
 # Assumes it contains project name/path for when we push to an image registry
 DOCKER_TAG=""
 
 SERVER=""
 
-while getopts "a:c:d:e:hm:r:" opt; do
+while getopts "a:d:e:hm:p:r:" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
-	    ;;
+	          ;;
         d)
             DOCKER_TAG="$OPTARG"
-	    ;;
+	          ;;
         e)
             APP_ENV_FILE="$OPTARG"
-	    ;;
+	          ;;
         h)
             HELP=YES
-	    ;;
+	          ;;
         m)
             APP_MAIN="$OPTARG"
-	    ;;
+	          ;;
+        p)
+            PLATFORM="$OPTARG"
+	          ;;
         r)
             SERVER="$OPTARG"
-	    ;;
+	          ;;
     esac
 done
 
@@ -49,6 +54,7 @@ if [ "$HELP" == "YES" ]; then
     echo "-e envfile    : environment file name"
     echo "-h            : this help text"
     echo "-m script     : python executable file"
+    echo "-p platform   : build platform"
     echo "-r registry   : container registry to push image"
     exit 0
 fi
@@ -93,8 +99,17 @@ sed -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" \
 # Make the run script executable
 chmod +x ${APP_DIR_PATH}run_tool.sh
 
+# Build platform
+echo "Building for $PLATFORM"
+
 # Build the docker image
-${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+if [ "$PLATFORM" == "linux/amd64" ]; then
+    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+else
+    # Assumption is a buildx server is already setup and ready
+    export DOCKER_CLI_EXPERIMENTAL=enabled
+    ${DEBUG} docker buildx build --platform $PLATFORM --load --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+fi
 
 if [[ ! -z "$SERVER" ]]; then
 
