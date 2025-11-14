@@ -9,8 +9,9 @@ export DEBUG=${DEBUG:-""}
 # TODO add more documentation
 APP_DIR="."
 APP_MAIN=""
-
 APP_ENV_FILE=""
+
+PLATFORM="linux/amd64"
 
 # Assumes it contains project name/path for when we push to an image registry
 DOCKER_TAG=""
@@ -18,29 +19,32 @@ CUDA_VERSION=""
 
 SERVER=""
 
-while getopts "a:c:d:e:hm:r:" opt; do
+while getopts "a:c:d:e:hm:p:r:" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
-	    ;;
+	          ;;
         c)
             CUDA_VERSION="$OPTARG"
-	    ;;
+	          ;;
         d)
             DOCKER_TAG="$OPTARG"
-	    ;;
+	          ;;
         e)
             APP_ENV_FILE="$OPTARG"
-	    ;;
+	          ;;
         h)
             HELP=YES
-	    ;;
+	          ;;
         m)
             APP_MAIN="$OPTARG"
-	    ;;
+	          ;;
+        p)
+            PLATFORM="$OPTARG"
+	          ;;
         r)
             SERVER="$OPTARG"
-	    ;;
+	          ;;
     esac
 done
 
@@ -54,6 +58,7 @@ if [ "$HELP" == "YES" ]; then
     echo "-e envfile    : environment file name"
     echo "-h            : this help text"
     echo "-m script     : python executable file"
+    echo "-p platform   : build platform"
     echo "-r registry   : container registry to push image"
     exit 0
 fi
@@ -75,6 +80,10 @@ ENV_FILE_PATH="${APP_DIR_PATH}${APP_ENV_FILE}"
 if [[ ! -f "$ENV_FILE_PATH" ]]; then
     echo "Error: Environment file '$ENV_FILE_PATH' not found."
     exit 1
+else
+    # TODO we could create a new file and pass that in for the docker build instead of altering the original in place
+    echo "Cleaning environment file"
+    sed -E -i 's/^([^=]*=[^=]*)=.*$/\1/' $ENV_FILE_PATH
 fi
 
 # Find the name of the environment
@@ -111,9 +120,17 @@ chmod +x ${APP_DIR_PATH}run_tool.sh
 # Build the docker image
 if [[ ! -z "$CUDA_VERSION" ]]; then
     echo "The CUDA Version to build with is $CUDA_VERSION"
-    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg CUDA_VERSION="${CUDA_VERSION}" -f Dockerfile $APP_DIR
+    if [ "$PLATFORM" == "linux/amd64" ]; then
+        ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG --build-arg CUDA_VERSION="${CUDA_VERSION}" -f Dockerfile $APP_DIR
+    else
+        ${DEBUG} docker buildx build --no-cache --platform $PLATFORM --load --progress=plain -t $DOCKER_TAG --build-arg CUDA_VERSION="${CUDA_VERSION}" -f Dockerfile $APP_DIR
+    fi
 else
-    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+    if [ "$PLATFORM" == "linux/amd64" ]; then
+        ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+    else
+        ${DEBUG} docker buildx build --no-cache --platform $PLATFORM --load --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+    fi
 fi
 
 if [[ ! -z "$SERVER" ]]; then
