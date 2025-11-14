@@ -117,6 +117,9 @@ sed -e "s|{{ APP_ENVIRONMENT }}|$APP_ENV_NAME|g" \
 # Make the run script executable
 chmod +x ${APP_DIR_PATH}run_tool.sh
 
+# Build platform
+echo "Building for $PLATFORM"
+
 # Build the docker image
 if [[ ! -z "$CUDA_VERSION" ]]; then
     echo "The CUDA Version to build with is $CUDA_VERSION"
