@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Multi-Select Form Example</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        select { width: 250px; }
+        .box { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<h2>Project Information</h2>
+<form method="POST">
+    <div class="box">
+        <label><strong>Source Code:</strong></label><br>
+        <input type="text" name="source" placeholder="Source code">
+    </div>
+    <div class="box">
+        <label><strong>Environment File:</strong></label><br>
+        <input type="text" name="envfile" placeholder="Environment file name">
+    </div>
+    <div class="box">
+        <label><strong>Image tag:</strong></label><br>
+        <input type="text" name="imgtag" placeholder="Image tag">
+    </div>
+    <div class="box">
+        <label><strong>Main class:</strong></label><br>
+        <input type="text" name="mainclass" placeholder="Main class">
+    </div>
+    <div class="box">
+        <label><strong>Select Architecture:</strong></label><br>
+        <select name="arch">
+            <option value="" disabled selected>Select an architecture</option>
+            {% for arch in architectures %}
+            <option value="{{ arch }}">{{ arch }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit">Submit</button>
+</form>
+
+{% if selected_arch %}
+    <hr>
+<h2>Container Build Specs</h2>
+<p><strong>Source Code:</strong> {{ selected_source }}</p>
+<p><strong>Environment File:</strong> {{ selected_envfile }}</p>
+<p><strong>Image tag:</strong> {{ selected_imgtag }}</p>
+<p><strong>Main class:</strong> {{ selected_mainclass }}</p>
+<p><strong>Architecture:</strong> {{ selected_arch }}</p>
+{% endif %}
