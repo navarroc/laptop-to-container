@@ -11,35 +11,69 @@ def index():
     selected_imgtag = None
     selected_mainclass = None
     selected_arch = None
+    build_type = "pip"
 
     if request.method == "POST":
         print("post")
         print(request.form.get("arch"))
+        # -a
         selected_source = request.form.get("source")
+        # -e
         selected_envfile = request.form.get("envfile")
+        # -d
         selected_imgtag = request.form.get("imgtag")
+        # -m
         selected_mainclass = request.form.get("mainclass")
+        # -p
         selected_arch = request.form.get("arch")
+        # -r
+        selected_registry = request.form.get("registry")
+        args = {}
 
-        run_bash_script()
+        if selected_source is not None:
+            args['a'] = selected_source
+        if selected_envfile is not None:
+            args['e'] = selected_envfile
+            if selected_envfile.endswith((".yml", ".yaml")):
+                build_type = "conda"
+        if selected_imgtag is not None:
+            args['d'] = selected_imgtag
+        if selected_mainclass is not None:
+            args['m'] = selected_mainclass
+        if selected_arch is not None:
+            args['p'] = selected_arch
 
-    architectures = ["amd64", "arm64"]
+        run_bash_script(args, build_type)
 
+    architectures = ["linux/amd64", "linux/arm64"]
 
 
     return render_template("index.html", architectures=architectures, selected_arch=selected_arch,
                            selected_mainclass=selected_mainclass, selected_imgtag=selected_imgtag,
-                           selected_envfile=selected_envfile, selected_source=selected_source)
+                           selected_envfile=selected_envfile, selected_source=selected_source,
+                           selected_registry=selected_registry)
 
-def run_bash_script():
+def run_bash_script(args, build_type):
     print("Run bash script")
-    script_path = '/home/cnavarro/git/l2c/hello_world.sh'
+    command = ["bash"]
+    if build_type == "pip":
+        command.append('./create_docker_pip.sh')
+    else:
+        command.append('./create_docker.sh')
+
+    for flag, value in args.items():
+        if len(flag) == 1:
+            command.append(f'-{flag}')
+        else:
+            command.append(f'--{flag}')
+        command.append(str(value))
+
+    print("command to run: ")
+    print(command)
+
     try:
-
-
-        command = [script_path]
         # Execute the Bash script and capture its output
-        result = subprocess.run(['bash', script_path], capture_output=True, text=True, check=True)
+        result = subprocess.run(command, capture_output=True, text=True, check=True)
         print("ran the script, get the output")
         stdout = result.stdout
         stderr = result.stderr
