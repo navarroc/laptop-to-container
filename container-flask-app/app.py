@@ -11,6 +11,7 @@ def index():
     selected_imgtag = None
     selected_mainclass = None
     selected_arch = None
+    selected_registry = None
     build_type = "pip"
 
     if request.method == "POST":
@@ -90,4 +91,4 @@ def healthz():
     return jsonify(health_status), 200
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)
