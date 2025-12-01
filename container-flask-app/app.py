@@ -42,6 +42,8 @@ def index():
             args['m'] = selected_mainclass
         if selected_arch is not None:
             args['p'] = selected_arch
+        if selected_registry is not None:
+            args['r'] = selected_registry
 
         run_bash_script(args, build_type)
 
