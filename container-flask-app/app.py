@@ -1,12 +1,16 @@
 import os
 import subprocess
+import threading
 from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
 
+script_running = False
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
+    global script_running
+
     selected_source = None
     selected_envfile = None
     selected_imgtag = None
@@ -45,7 +49,9 @@ def index():
         if selected_registry is not None:
             args['r'] = selected_registry
 
-        run_bash_script(args, build_type)
+        thread = threading.Thread(target=run_bash_script, args=(args, build_type))
+        thread.start()
+
 
     architectures = ["linux/amd64", "linux/arm64"]
 
@@ -56,6 +62,8 @@ def index():
                            selected_registry=selected_registry)
 
 def run_bash_script(args, build_type):
+    global script_running
+    script_running = True
     print("Run bash script")
     command = ["bash"]
     if build_type == "pip":
@@ -87,6 +95,12 @@ def run_bash_script(args, build_type):
     #     return f"Error executing Bash script (exit code {e.returncode}):\nSTDOUT: {e.stdout}\nSTDERR: {e.stderr}"
     except Exception as e:
         return f"An unexpected error occurred: {e}"
+    finally:
+        script_running = False
+
+@app.route("/script-status")
+def script_status():
+    return jsonify({"running": script_running})
 
 @app.route("/healthz")
 def healthz():

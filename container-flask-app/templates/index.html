@@ -87,10 +87,28 @@
                             <div class="mb-3">
                                 <p><strong>Registry:</strong> {{ selected_registry }}</p>
                             </div>
+                            <div id="status">Idle</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+<script>
+function updateStatus() {
+    fetch("/script-status")
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById("status").innerHTML =
+                data.running
+                ? "🚧 Container building..."
+                : "✅ Idle";
+        });
+}
+
+// Poll every second
+setInterval(updateStatus, 1000);
+updateStatus();
+</script>
 </body>
 </html>
