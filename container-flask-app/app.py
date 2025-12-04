@@ -101,6 +101,7 @@ def run_bash_script(args, build_type):
 
 @app.route("/script-status")
 def script_status():
+    global script_running
     return jsonify({"running": script_running})
 
 @app.route("/healthz")
