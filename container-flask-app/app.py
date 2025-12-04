@@ -84,13 +84,14 @@ def run_bash_script(args, build_type):
     try:
         # Execute the Bash script and capture its output
         #result = subprocess.run(command, capture_output=True, text=True, check=True)
-        subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=os.setsid)
+        process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=os.setsid)
         print("ran the script, get the output")
         # stdout = result.stdout
         # stderr = result.stderr
         # print(stdout)
         # return f"Script output:\nSTDOUT: {stdout}\nSTDERR: {stderr}"
-        return {"message": f"Script '{command}' started in the background."}
+        # return {"message": f"Script '{command}' started in the background."}
+        process.wait()
     # except subprocess.CalledProcessError as e:
     #     return f"Error executing Bash script (exit code {e.returncode}):\nSTDOUT: {e.stdout}\nSTDERR: {e.stderr}"
     except Exception as e:
