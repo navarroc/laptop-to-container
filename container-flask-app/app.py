@@ -12,6 +12,7 @@ def index():
     global script_running
 
     selected_source = None
+    selected_folder = None
     selected_envfile = None
     selected_imgtag = None
     selected_mainclass = None
@@ -20,7 +21,7 @@ def index():
     build_type = "pip"
 
     if request.method == "POST":
-        # -a
+        # -s
         selected_source = request.form.get("source")
         # -e
         selected_envfile = request.form.get("envfile")
@@ -32,10 +33,15 @@ def index():
         selected_arch = request.form.get("arch")
         # -r
         selected_registry = request.form.get("registry")
+        # -a
+        selected_folder = request.form.get("folder")
+
         args = {}
 
         if selected_source is not None:
-            args['a'] = selected_source
+            args['s'] = selected_source
+        if selected_folder is not None:
+            args['a'] = selected_folder
         if selected_envfile is not None:
             args['e'] = selected_envfile
             if selected_envfile.endswith((".yml", ".yaml")):
@@ -59,7 +65,7 @@ def index():
     return render_template("index.html", architectures=architectures, selected_arch=selected_arch,
                            selected_mainclass=selected_mainclass, selected_imgtag=selected_imgtag,
                            selected_envfile=selected_envfile, selected_source=selected_source,
-                           selected_registry=selected_registry)
+                           selected_registry=selected_registry, selected_folder=selected_folder)
 
 def run_bash_script(args, build_type):
     global script_running
