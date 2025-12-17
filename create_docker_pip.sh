@@ -113,9 +113,18 @@ echo "The server to push the final container is: $SERVER"
 
 APP_MAIN_PATH="./$APP_MAIN"
 
-# Copy the template to a Dockerfile
-# Nothing needs to be updated since the build context will be the APP_DIR the user sets
-cp "$SERVICE_DIR/template/Dockerfile-pip.tpl" Dockerfile
+# Copy the template to a Dockerfile - if a pyproject.toml, try to find required python
+# TODO - more can be done here to make this more flexible
+if [[ "$APP_ENV_FILE" == *.toml ]]; then
+    python_req=$(grep -E '^requires-python' pyproject.toml \
+      | sed -E 's/.*= *"(.*)"/\1/')
+
+    min_python=$(echo "$python_req" | sed -E 's/.*>=([0-9]+\.[0-9]+).*/\1/')
+    cp "${SERVICE_DIR}/template/Dockerfile-pip${min_python}.tpl" Dockerfile
+    sed -r -i 's/-r requirements\.txt/./g' Dockerfile
+else
+    cp "$SERVICE_DIR/template/Dockerfile-pip.tpl" Dockerfile
+fi
 
 # Update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
