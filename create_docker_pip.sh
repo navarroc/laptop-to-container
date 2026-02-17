@@ -7,7 +7,7 @@ export DOCKER_BUILDKIT=1
 export DEBUG=${DEBUG:-""}
 
 # TODO add more documentation
-APP_DIR="."
+APP_DIR=""
 APP_MAIN=""
 APP_ENV_FILE=""
 
@@ -18,8 +18,9 @@ PLATFORM="linux/amd64"
 DOCKER_TAG=""
 
 SERVER=""
+GIT_URL=""
 
-while getopts "a:d:e:hm:p:r:" opt; do
+while getopts "a:d:e:hm:p:r:s:" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
@@ -42,6 +43,9 @@ while getopts "a:d:e:hm:p:r:" opt; do
         r)
             SERVER="$OPTARG"
 	          ;;
+        s)
+            GIT_URL="$OPTARG"
+	          ;;
     esac
 done
 
@@ -59,14 +63,37 @@ if [ "$HELP" == "YES" ]; then
     exit 0
 fi
 
+# The directory where the flask app is running, we'll need this later to copy some templates
+SERVICE_DIR=$(pwd)
+
+# Create a temporary directory and store its path in a variable
+TEMP_DIR=$(mktemp -d)
+
+# Clone the repository into the temporary folder
+cd $TEMP_DIR
+git clone $GIT_URL
+
+# Find the location of the git project
+GIT_FOLDER=$(basename -s .git "$GIT_URL")
+PROJECT_PATH="$TEMP_DIR/$GIT_FOLDER"
+
+# Move into the git project location
+cd $GIT_FOLDER
+
 DOCKER_FILE="Dockerfile"
 APP_DIR_PATH=""
 
-# Check if the path ends in a slash
-if [[ "${APP_DIR: -1}" != "/" ]]; then
-    APP_DIR_PATH="$APP_DIR/"
+if [[ ! -z "$APP_DIR" ]]; then
+
+    # Check if the path ends in a slash
+    if [[ "${APP_DIR: -1}" != "/" ]]; then
+        APP_DIR_PATH="$PROJECT_PATH/$APP_DIR/"
+    else
+        APP_DIR_PATH="$PROJECT_PATH/$APP_DIR"
+    fi
 else
-    APP_DIR_PATH=$APP_DIR
+    echo "set app dir path to git director"
+    APP_DIR_PATH="$PROJECT_PATH/"
 fi
 
 # Get Environment file
@@ -79,22 +106,31 @@ if [[ ! -f "$ENV_FILE_PATH" ]]; then
 fi
 
 echo "Using the follow script parameters"
-echo "The source directory to build is: $APP_DIR"
+echo "The source directory to build is: $APP_DIR_PATH"
 echo "The name and path to the python executable inside the source directory is: $APP_MAIN"
 echo "The image tag to use for the docker image is: $DOCKER_TAG"
 echo "The server to push the final container is: $SERVER"
 
 APP_MAIN_PATH="./$APP_MAIN"
 
-# Copy the template to a Dockerfile
-# Nothing needs to be updated since the build context will be the APP_DIR the user sets
-cp template/Dockerfile-pip.tpl Dockerfile
+# Copy the template to a Dockerfile - if a pyproject.toml, try to find required python
+# TODO - more can be done here to make this more flexible
+if [[ "$APP_ENV_FILE" == *.toml ]]; then
+    python_req=$(grep -E '^requires-python' pyproject.toml \
+      | sed -E 's/.*= *"(.*)"/\1/')
+
+    min_python=$(echo "$python_req" | sed -E 's/.*>=([0-9]+\.[0-9]+).*/\1/')
+    cp "${SERVICE_DIR}/template/Dockerfile-pip${min_python}.tpl" Dockerfile
+    sed -r -i 's/-r requirements\.txt/./g' Dockerfile
+else
+    cp "$SERVICE_DIR/template/Dockerfile-pip.tpl" Dockerfile
+fi
 
 # Update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
 # This will pass in all command line arguments to the tool
 sed -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" \
-    template/run_tool_pip.tpl > ${APP_DIR_PATH}run_tool.sh
+    "$SERVICE_DIR/template/run_tool_pip.tpl" > ${APP_DIR_PATH}run_tool.sh
 
 # Make the run script executable
 chmod +x ${APP_DIR_PATH}run_tool.sh
@@ -104,11 +140,11 @@ echo "Building for $PLATFORM"
 
 # Build the docker image
 if [ "$PLATFORM" == "linux/amd64" ]; then
-    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+    ${DEBUG} docker build --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR_PATH
 else
     # Assumption is a buildx server is already setup and ready
     export DOCKER_CLI_EXPERIMENTAL=enabled
-    ${DEBUG} docker buildx build --platform $PLATFORM --load --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR
+    ${DEBUG} docker buildx build --platform $PLATFORM --load --no-cache --progress=plain -t $DOCKER_TAG -f Dockerfile $APP_DIR_PATH
 fi
 
 if [[ ! -z "$SERVER" ]]; then
@@ -124,3 +160,5 @@ if [[ ! -z "$SERVER" ]]; then
 else
     echo "No container registry specified, skipping publication step"
 fi
+
+# TODO remove temporary directory to clean up

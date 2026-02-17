@@ -30,8 +30,12 @@
                     <div class="card-body">
                         <form method="POST">
                             <div class="mb-3">
-                                <label><strong>Source Code:</strong></label><br>
-                                <input type="text" name="source" placeholder="Source code">
+                                <label><strong>Source Code Repository:</strong></label><br>
+                                <input type="text" name="source" placeholder="Source code repository">
+                            </div>
+                            <div class="mb-3">
+                                <label><strong>Source Folder:</strong></label><br>
+                                <input type="text" name="folder" placeholder="Source folder">
                             </div>
                             <div class="mb-3">
                                 <label><strong>Environment File:</strong></label><br>
@@ -70,7 +74,10 @@
                     </div>
                     <div class="card-body">
                             <div class="mb-3">
-                                <p><strong>Source Code:</strong> {{ selected_source }}</p>
+                                <p><strong>Source Code Repository:</strong> {{ selected_source }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <p><strong>Source Folder:</strong> {{ selected_folder }}</p>
                             </div>
                             <div class="mb-3">
                                 <p><strong>Environment File:</strong> {{ selected_envfile }}</p>
