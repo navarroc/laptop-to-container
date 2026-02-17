@@ -1,5 +1,53 @@
 #!/bin/bash
 
+docker_template() {
+cat <<'EOF'
+FROM continuumio/miniconda3:latest
+
+WORKDIR /app
+
+# Copy the source code to the work directory
+# Assumes the build context will set the path to copy from
+COPY . /app
+
+# Specify the CUDA Version to use
+ARG CUDA_VERSION="11.8"
+ENV CONDA_OVERRIDE_CUDA=${CUDA_VERSION}
+
+RUN echo "Building with CUDA version $CUDA_VERSION"
+
+# Create the environment based on the environment.yml file
+RUN CONDA_OVERRIDE_CUDA=${CUDA_VERSION} conda env create -f /app/environment.yml && \
+    conda clean --all && \
+    rm /app/environment.yml
+
+# Uncomment this for debugging images
+#CMD ["tail", "-f", "/dev/null"]
+
+# Set default command to run when the container starts
+ENTRYPOINT ["./run_tool.sh"]
+
+EOF
+}
+
+run_script() {
+cat <<'EOF'
+#!/bin/bash
+
+echo "Activate environment and run script"
+
+# Activate pyincore environment
+source /opt/conda/etc/profile.d/conda.sh
+
+# Activate environment specified by the user
+conda activate {{ APP_ENVIRONMENT }}
+
+# Run script with all parameters passed from the command line
+python {{ APP_MAIN }} "$@"
+
+EOF
+}
+
 # Set docker build settings
 export DOCKER_BUILDKIT=1
 
@@ -67,6 +115,8 @@ if [ "$HELP" == "YES" ]; then
     exit 0
 fi
 
+
+
 # The directory where the flask app is running, we'll need this later to copy some templates
 SERVICE_DIR=$(pwd)
 
@@ -82,7 +132,7 @@ PROJECT_PATH="$TEMP_DIR/$GIT_FOLDER"
 
 cd $GIT_FOLDER
 
-DOCKER_FILE="Dockerfile"
+#DOCKER_FILE="Dockerfile"
 APP_DIR_PATH=""
 
 if [[ ! -z "$APP_DIR" ]]; then
@@ -127,9 +177,9 @@ echo "The server to push the final container is: $SERVER"
 
 APP_MAIN_PATH="./$APP_MAIN"
 
-# Copy the template to a Dockerfile
+# Generate the Dockerfile from the template
 # Nothing needs to be updated since the build context will be the APP_DIR the user sets
-cp "$SERVICE_DIR/template/Dockerfile.tpl" Dockerfile
+docker_template > Dockerfile
 
 # Update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
