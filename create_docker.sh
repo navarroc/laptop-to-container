@@ -185,7 +185,7 @@ docker_template > Dockerfile
 # Create and update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
 # This will pass in all command line arguments from the container to the tool
-run_script > ${APP_DIR_PATH}run_tool.sh
+conda_run_script > ${APP_DIR_PATH}run_tool.sh
 sed -i -e "s|{{ APP_ENVIRONMENT }}|$APP_ENV_NAME|g" \
     -i -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" ${APP_DIR_PATH}run_tool.sh
 

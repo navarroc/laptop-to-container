@@ -165,11 +165,11 @@ else
   pip_docker_template > Dockerfile
 fi
 
-# Update the run script with user specified parameters about their application
+# Create and update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
 # This will pass in all command line arguments to the tool
-sed -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" \
-    "$SERVICE_DIR/template/run_tool_pip.tpl" > ${APP_DIR_PATH}run_tool.sh
+pip_run_script > ${APP_DIR_PATH}run_tool.sh
+sed -i -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" ${APP_DIR_PATH}run_tool.sh
 
 # Make the run script executable
 chmod +x ${APP_DIR_PATH}run_tool.sh
