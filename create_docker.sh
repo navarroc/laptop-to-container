@@ -186,9 +186,8 @@ docker_template > Dockerfile
 # The run script manages activating the environment in the container
 # This will pass in all command line arguments from the container to the tool
 run_script > ${APP_DIR_PATH}run_tool.sh
-sed -e "s|{{ APP_ENVIRONMENT }}|$APP_ENV_NAME|g" \
-    -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" \
-    ${APP_DIR_PATH}run_tool.sh > ${APP_DIR_PATH}run_tool.sh
+sed -i -e "s|{{ APP_ENVIRONMENT }}|$APP_ENV_NAME|g" \
+    -i -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" ${APP_DIR_PATH}run_tool.sh
 
 # Make the run script executable
 chmod +x ${APP_DIR_PATH}run_tool.sh
