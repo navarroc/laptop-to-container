@@ -181,12 +181,14 @@ APP_MAIN_PATH="./$APP_MAIN"
 # Nothing needs to be updated since the build context will be the APP_DIR the user sets
 docker_template > Dockerfile
 
-# Update the run script with user specified parameters about their application
+
+# Create and update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
-# This will pass in all command line arguments to the tool
+# This will pass in all command line arguments from the container to the tool
+run_script > ${APP_DIR_PATH}run_tool.sh
 sed -e "s|{{ APP_ENVIRONMENT }}|$APP_ENV_NAME|g" \
     -e "s|{{ APP_MAIN }}|$APP_MAIN_PATH|g" \
-    "$SERVICE_DIR/template/run_tool.tpl" > ${APP_DIR_PATH}run_tool.sh
+    ${APP_DIR_PATH}run_tool.sh > ${APP_DIR_PATH}run_tool.sh
 
 # Make the run script executable
 chmod +x ${APP_DIR_PATH}run_tool.sh
