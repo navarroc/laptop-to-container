@@ -1,6 +1,6 @@
 #!/bin/bash
 
-docker_template() {
+conda_docker_template() {
 cat <<'EOF'
 FROM continuumio/miniconda3:latest
 
@@ -30,7 +30,7 @@ ENTRYPOINT ["./run_tool.sh"]
 EOF
 }
 
-run_script() {
+conda_run_script() {
 cat <<'EOF'
 #!/bin/bash
 
