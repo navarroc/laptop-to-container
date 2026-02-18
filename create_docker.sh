@@ -179,7 +179,7 @@ APP_MAIN_PATH="./$APP_MAIN"
 
 # Generate the Dockerfile from the template
 # Nothing needs to be updated since the build context will be the APP_DIR the user sets
-docker_template > Dockerfile
+conda_docker_template > Dockerfile
 
 
 # Create and update the run script with user specified parameters about their application
