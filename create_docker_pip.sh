@@ -2,7 +2,7 @@
 
 pip_docker_template() {
 cat <<'EOF'
-FROM python:3.10-slim-buster
+FROM python:{{ PYTHON_VERSION }}-slim-buster
 
 WORKDIR /app
 
@@ -154,16 +154,20 @@ APP_MAIN_PATH="./$APP_MAIN"
 # Copy the template to a Dockerfile - if a pyproject.toml, try to find required python
 # TODO - more can be done here to make this more flexible
 # TODO We should make the python variable in the template replaceable
+pip_docker_template > Dockerfile
+
+MIN_PYTHON=3.10
 if [[ "$APP_ENV_FILE" == *.toml ]]; then
-    python_req=$(grep -E '^requires-python' pyproject.toml \
+    PYTHON_REQ=$(grep -E '^requires-python' pyproject.toml \
       | sed -E 's/.*= *"(.*)"/\1/')
 
-    min_python=$(echo "$python_req" | sed -E 's/.*>=([0-9]+\.[0-9]+).*/\1/')
-    cp "${SERVICE_DIR}/template/Dockerfile-pip${min_python}.tpl" Dockerfile
+    MIN_PYTHON=$(echo "$PYTHON_REQ" | sed -E 's/.*>=([0-9]+\.[0-9]+).*/\1/')
+    #cp "${SERVICE_DIR}/template/Dockerfile-pip${min_python}.tpl" Dockerfile
     sed -r -i 's/-r requirements\.txt/./g' Dockerfile
-else
-  pip_docker_template > Dockerfile
 fi
+
+# Add minimum python to Dockerfile
+sed -i -e "s|{{ PYTHON_VERSION }}|$MIN_PYTHON|g" Dockerfile
 
 # Create and update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
