@@ -1,5 +1,44 @@
 #!/bin/bash
 
+pip_docker_template() {
+cat <<'EOF'
+FROM python:3.10-slim-buster
+
+WORKDIR /app
+
+# Create a Python virtual environment
+RUN python3 -m venv /app/venv
+
+# Add virtual environment to the path and specify CUDA Path
+ENV PATH="/app/venv/bin:$PATH"
+
+# Copy the source code to the work directory
+# Assumes the build context will set the path to copy from
+COPY . /app
+
+# Install dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Uncomment this for debugging images
+#CMD ["tail", "-f", "/dev/null"]
+
+# Set default command to run when the container starts
+ENTRYPOINT ["./run_tool.sh"]
+EOF
+}
+
+pip_run_script() {
+cat <<'EOF'
+#!/bin/bash
+
+echo "Run example from pip docker build"
+
+# Run script with all parameters passed from the command line
+# TODO - inject this from the script
+python {{ APP_MAIN }} "$@"
+EOF
+}
+
 # Set docker build settings
 export DOCKER_BUILDKIT=1
 
@@ -80,7 +119,7 @@ PROJECT_PATH="$TEMP_DIR/$GIT_FOLDER"
 # Move into the git project location
 cd $GIT_FOLDER
 
-DOCKER_FILE="Dockerfile"
+#DOCKER_FILE="Dockerfile"
 APP_DIR_PATH=""
 
 if [[ ! -z "$APP_DIR" ]]; then
@@ -99,7 +138,6 @@ fi
 # Get Environment file
 ENV_FILE_PATH="${APP_DIR_PATH}${APP_ENV_FILE}"
 
-
 if [[ ! -f "$ENV_FILE_PATH" ]]; then
     echo "Error: Environment file '$ENV_FILE_PATH' not found."
     exit 1
@@ -115,6 +153,7 @@ APP_MAIN_PATH="./$APP_MAIN"
 
 # Copy the template to a Dockerfile - if a pyproject.toml, try to find required python
 # TODO - more can be done here to make this more flexible
+# TODO We should make the python variable in the template replaceable
 if [[ "$APP_ENV_FILE" == *.toml ]]; then
     python_req=$(grep -E '^requires-python' pyproject.toml \
       | sed -E 's/.*= *"(.*)"/\1/')
@@ -123,7 +162,7 @@ if [[ "$APP_ENV_FILE" == *.toml ]]; then
     cp "${SERVICE_DIR}/template/Dockerfile-pip${min_python}.tpl" Dockerfile
     sed -r -i 's/-r requirements\.txt/./g' Dockerfile
 else
-    cp "$SERVICE_DIR/template/Dockerfile-pip.tpl" Dockerfile
+  pip_docker_template > Dockerfile
 fi
 
 # Update the run script with user specified parameters about their application
