@@ -177,8 +177,12 @@ pip_docker_template > Dockerfile
 # This is an attempt to fix projects that use a flat structure, but have multiple folders at the root
 # This can confuse pip when building - ideally the project is fixed, but this attempts a workaround
 if $ADD_DOCKER_IGNORE; then
-  echo "Adding .dockerignore"
-  docker_ignore_template > .dockerignore
+  if [-f ".dockerignore"]; then
+    echo ".dockerignore already exists, don't overwrite it."
+  else
+    echo "Adding .dockerignore"
+    docker_ignore_template > .dockerignore
+  fi
 fi
 
 MIN_PYTHON=3.10
