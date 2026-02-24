@@ -42,6 +42,7 @@ own Dockerfile.
 | `-d`      | Tag for generated docker image                              | `latest`      |
 | `-e`      | Name of the environment yaml file in the source code folder | `N/A`         |
 | `-h`      | Print help                                                  | `N/A`         |
+| `-i`      | Add optional .dockerignore that will ignore /data folders   | `N/A`         |
 | `-m`      | Python file containing the main method                      | `N/A`         |
 | `-p`      | Build platform                                              | `linux/amd64` |
 | `-r`      | Registry to publish the container image                     | `None`        |
