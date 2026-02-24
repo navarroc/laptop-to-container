@@ -31,7 +31,7 @@ pip_run_script() {
 cat <<'EOF'
 #!/bin/bash
 
-echo "Run example from pip docker build"
+echo "Running the script"
 
 # Run script with all parameters passed from the command line
 # TODO - inject this from the script
