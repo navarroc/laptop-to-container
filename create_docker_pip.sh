@@ -39,6 +39,16 @@ python {{ APP_MAIN }} "$@"
 EOF
 }
 
+# Adds a .dockerignore to handle projects that use a flat structure, but have multiple folders, it can confuse
+# pip install in these cases if the pyproject.toml doesn't define the structure. If a build fails, try using this
+# with flag --add-docker-ignore. It will attempt to ignore /data folders which might be present - the better
+# solution is to fix the package structure
+docker_ignore_template() {
+cat <<'EOF'
+/data
+EOF
+}
+
 # Set docker build settings
 export DOCKER_BUILDKIT=1
 
@@ -59,7 +69,11 @@ DOCKER_TAG=""
 SERVER=""
 GIT_URL=""
 
-while getopts "a:d:e:hm:p:r:s:" opt; do
+# Users can optionally try to add a .dockerignore if builds fail because of
+# flat structured files with multiple folders - it confuses the pip build
+ADD_DOCKER_IGNORE=false
+
+while getopts "a:d:e:h:im:p:r:s:" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
@@ -72,6 +86,9 @@ while getopts "a:d:e:hm:p:r:s:" opt; do
 	          ;;
         h)
             HELP=YES
+	          ;;
+	      i)
+	          ADD_DOCKER_IGNORE=true
 	          ;;
         m)
             APP_MAIN="$OPTARG"
@@ -96,6 +113,7 @@ if [ "$HELP" == "YES" ]; then
     echo "-d tag        : docker tag for the image."
     echo "-e envfile    : environment file name"
     echo "-h            : this help text"
+    echo "-i            : add .dockerignore to fix build issues"
     echo "-m script     : python executable file"
     echo "-p platform   : build platform"
     echo "-r registry   : container registry to push image"
@@ -155,6 +173,13 @@ APP_MAIN_PATH="./$APP_MAIN"
 # TODO - more can be done here to make this more flexible
 # TODO We should make the python variable in the template replaceable
 pip_docker_template > Dockerfile
+
+# This is an attempt to fix projects that use a flat structure, but have multiple folders at the root
+# This can confuse pip when building - ideally the project is fixed, but this attempts a workaround
+if $ADD_DOCKER_IGNORE; then
+  echo "Adding .dockerignore"
+  docker_ignore_template > .dockerignore
+fi
 
 MIN_PYTHON=3.10
 if [[ "$APP_ENV_FILE" == *.toml ]]; then
