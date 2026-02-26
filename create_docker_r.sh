@@ -168,7 +168,8 @@ APP_MAIN_PATH="./$APP_MAIN"
 # TODO We should make the R version in the template replaceable
 r_docker_template > Dockerfile
 
-MIN_R_VERSION=4.2.3
+MIN_R_VERSION=$(grep -A2 '"R"' renv.lock | grep '"Version"' | sed -E 's/.*"Version": ?"([^"]+)".*/\1/')
+
 # Add R version to Dockerfile
 sed -i -e "s|{{ R_VERSION }}|$MIN_R_VERSION|g" Dockerfile
 
