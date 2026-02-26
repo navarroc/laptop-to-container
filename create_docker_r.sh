@@ -170,7 +170,7 @@ r_docker_template > Dockerfile
 
 MIN_R_VERSION=4.2.3
 # Add R version to Dockerfile
-sed -i -e "s|{{ PYTHON_VERSION }}|$MIN_R_VERSION|g" Dockerfile
+sed -i -e "s|{{ R_VERSION }}|$MIN_R_VERSION|g" Dockerfile
 
 # Create and update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
