@@ -5,7 +5,7 @@ cat <<'EOF'
 # 1. TODO - replace this with what the lock file has
 FROM rocker/r-ver:{{ R_VERSION }}
 
-# 2. Install system dependencies required by 'caret' and 'randomForest'
+# 2. Install system dependencies - TODO - this might need updating to make it more general
 RUN apt-get update && apt-get install -y \
     libcurl4-openssl-dev \
     libssl-dev \
@@ -18,14 +18,20 @@ WORKDIR /app
 
 # 4. Install R packages
 COPY renv.lock renv.lock
-RUN R -e "install.packages('renv'); renv::restore()"
+# TODO - if the user wants to use renv.lock to restore, we can inject this in place of R_PACKAGES
+#RUN R -e "install.packages(c('renv'), repos='https://cloud.r-project.org/'); renv::restore()"
+
+# TODO - remove later after testing is finished
+#RUN R -e "install.packages(c('caret', 'randomForest'), repos='https://cloud.r-project.org/')"
+RUN R -e "{{ R_PACKAGES }}"
+
+# This doesn't work for arm64, need to test for amd64
+#RUN R -e "{{ R_PACKAGES }}; renv::restore()"
 
 # 5. Copy your script into the container
 COPY . /app
-#COPY train_model.R /home/ml_project/train_model.R
 
 # 6. Run the script when the container starts
-#CMD ["Rscript", "train_model.R"]
 ENTRYPOINT ["./run_tool.sh"]
 
 EOF
@@ -172,6 +178,21 @@ MIN_R_VERSION=$(grep -A2 '"R"' ${APP_DIR_PATH}renv.lock | grep '"Version"' | sed
 
 # Add R version to Dockerfile
 sed -i -e "s|{{ R_VERSION }}|$MIN_R_VERSION|g" Dockerfile
+
+# TODO - when we add a flag to use the renv.lock, we will need to update this to inject the following:
+# renv.lock restore hasn't been as successful so far with arm64
+# R_LIBRARIES="install.packages(c('renv'), repos='https://cloud.r-project.org/'); renv::restore()"
+
+# Add R packages to Dockerfile
+R_LIBRARIES=$(grep -rE "^[^#]*library\(([^)]+)\)" . --include="*.R" | \
+sed -E 's/.*library\(([^)]+)\).*/\1/' | \
+sed "s/['\"]//g" | sort | uniq | \
+awk 'BEGIN {printf "install.packages(c("} {printf (NR==1 ? "" : ", ") "\047" $0 "\047"} END {print "))"}')
+
+echo "what should be installed?"
+echo $R_LIBRARIES
+
+sed -i -e "s|{{ R_PACKAGES }}|$R_LIBRARIES|g" Dockerfile
 
 # Create and update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
