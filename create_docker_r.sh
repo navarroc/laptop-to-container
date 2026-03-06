@@ -125,8 +125,6 @@ if [ "$HELP" == "YES" ]; then
     exit 0
 fi
 
-echo "what's the value?"
-echo $RESTORE_ENV
 # The directory where the flask app is running, we'll need this later to copy some templates
 SERVICE_DIR=$(pwd)
 
@@ -201,13 +199,12 @@ echo "what should be installed?"
 echo $R_LIBRARIES
 
 if $RESTORE_ENV; then
-  if [-f "$ENV_FILE_PATH"]; then
+  if [ -f "$ENV_FILE_PATH" ]; then
     # Use the renv.lock to restore the environment
     echo "restore from lock file"
     R_LIBRARIES="install.packages(c('renv'), repos='https://cloud.r-project.org/'); renv::restore()"
   fi
 fi
-
 
 sed -i -e "s|{{ R_PACKAGES }}|$R_LIBRARIES|g" Dockerfile
 
