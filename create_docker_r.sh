@@ -75,7 +75,7 @@ RESTORE_ENV=false
 # flat structured files with multiple folders - it confuses the pip build
 ADD_DOCKER_IGNORE=false
 
-while getopts "a:d:e:h:im:p:r:s:u:" opt; do
+while getopts "a:d:e:him:p:r:s:u" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
@@ -125,6 +125,8 @@ if [ "$HELP" == "YES" ]; then
     exit 0
 fi
 
+echo "what's the value?"
+echo $RESTORE_ENV
 # The directory where the flask app is running, we'll need this later to copy some templates
 SERVICE_DIR=$(pwd)
 
@@ -203,6 +205,8 @@ if $RESTORE_ENV; then
     # Use the renv.lock to restore the environment
     echo "restore from lock file"
     R_LIBRARIES="install.packages(c('renv'), repos='https://cloud.r-project.org/'); renv::restore()"
+  fi
+fi
 
 
 sed -i -e "s|{{ R_PACKAGES }}|$R_LIBRARIES|g" Dockerfile
