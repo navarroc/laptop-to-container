@@ -69,11 +69,13 @@ DOCKER_TAG=""
 SERVER=""
 GIT_URL=""
 
+RESTORE_ENV=false
+
 # Users can optionally try to add a .dockerignore if builds fail because of
 # flat structured files with multiple folders - it confuses the pip build
 ADD_DOCKER_IGNORE=false
 
-while getopts "a:d:e:h:im:p:r:s:" opt; do
+while getopts "a:d:e:h:im:p:r:s:u:" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
@@ -101,6 +103,9 @@ while getopts "a:d:e:h:im:p:r:s:" opt; do
 	          ;;
         s)
             GIT_URL="$OPTARG"
+	          ;;
+        u)
+            RESTORE_ENV=true
 	          ;;
     esac
 done
@@ -184,6 +189,7 @@ sed -i -e "s|{{ R_VERSION }}|$MIN_R_VERSION|g" Dockerfile
 # R_LIBRARIES="install.packages(c('renv'), repos='https://cloud.r-project.org/'); renv::restore()"
 
 # Add R packages to Dockerfile
+
 R_LIBRARIES=$(grep -rE "^[^#]*library\(([^)]+)\)" . --include="*.R" | \
 sed -E 's/.*library\(([^)]+)\).*/\1/' | \
 sed "s/['\"]//g" | sort | uniq | \
@@ -191,6 +197,13 @@ awk 'BEGIN {printf "install.packages(c("} {printf (NR==1 ? "" : ", ") "\047" $0 
 
 echo "what should be installed?"
 echo $R_LIBRARIES
+
+if $RESTORE_ENV; then
+  if [-f "$ENV_FILE_PATH"]; then
+    # Use the renv.lock to restore the environment
+    echo "restore from lock file"
+    R_LIBRARIES="install.packages(c('renv'), repos='https://cloud.r-project.org/'); renv::restore()"
+
 
 sed -i -e "s|{{ R_PACKAGES }}|$R_LIBRARIES|g" Dockerfile
 
