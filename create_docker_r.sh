@@ -122,6 +122,8 @@ if [ "$HELP" == "YES" ]; then
     echo "-m script     : R executable file"
     echo "-p platform   : build platform"
     echo "-r registry   : container registry to push image"
+    echo "-s git url    : source code location"
+    echo "-u            : restore environment from lock file"
     exit 0
 fi
 
@@ -201,7 +203,7 @@ echo $R_LIBRARIES
 if $RESTORE_ENV; then
   if [ -f "$ENV_FILE_PATH" ]; then
     # Use the renv.lock to restore the environment
-    echo "restore from lock file"
+    echo "restore environment from lock file"
     R_LIBRARIES="install.packages(c('renv'), repos='https://cloud.r-project.org/'); renv::restore()"
   fi
 fi
