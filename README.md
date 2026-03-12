@@ -9,7 +9,29 @@ own Dockerfile.
 
 ## Prerequisites
 
-- Docker Engine
+- Docker Engine with multiplatform builder
+
+You can check which platforms you can build by running the following command:
+
+```
+docker buildx ls
+```
+
+If everything looks good in terms of platforms you want to build, run the following
+command:
+
+```
+docker buildx inspect --bootstrap
+```
+
+You can now use the scripts for building containers for different platforms. If you didn't see the platform you
+want to build, run the following command:
+
+```
+docker run --privileged --rm tonistiigi/binfmt --install all
+```
+
+After running that command, run the --bootstrap command and you're all set.
 
 ## Running the Scripts
 
