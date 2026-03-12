@@ -245,4 +245,6 @@ else
     echo "No container registry specified, skipping publication step"
 fi
 
-# TODO remove temporary directory to clean up
+# Clean up temporary directory
+echo "Removing temporary directory $TEMP_DIR"
+rm -rf $TEMP_DIR

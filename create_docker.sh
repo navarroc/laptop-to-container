@@ -224,3 +224,7 @@ if [[ ! -z "$SERVER" ]]; then
 else
     echo "No container registry specified, skipping publication step"
 fi
+
+# Clean up temporary directory
+echo "Removing temporary directory $TEMP_DIR"
+rm -rf $TEMP_DIR
