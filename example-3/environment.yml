@@ -1,9 +1,0 @@
-name: l2c-example-3
-channels:
-  - conda-forge
-  - defaults
-dependencies:
-  - cuda-version=11.8
-  - cudatoolkit=11.8.0
-  - numpy>=1.26.4
-  - tensorflow>=2.14.0

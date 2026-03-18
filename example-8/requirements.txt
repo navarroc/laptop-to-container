@@ -1,2 +1,0 @@
-numpy==1.26.4
-tensorflow==2.14.0
