@@ -2,7 +2,7 @@
 
 pip_docker_template() {
 cat <<'EOF'
-FROM python:{{ PYTHON_VERSION }}-slim-buster
+FROM python:{{ PYTHON_VERSION }}-slim
 
 WORKDIR /app
 
