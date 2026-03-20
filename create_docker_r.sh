@@ -120,7 +120,7 @@ if [ "$HELP" == "YES" ]; then
     echo "-h            : this help text"
     echo "-i            : add .dockerignore to fix build issues"
     echo "-m script     : R executable file"
-    echo "-p platform   : build platform"
+    echo "-p platform   : build platform (default ${PLATFORM})"
     echo "-r registry   : container registry to push image"
     echo "-s git url    : source code location"
     echo "-u            : restore environment from lock file"

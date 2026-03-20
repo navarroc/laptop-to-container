@@ -110,12 +110,11 @@ if [ "$HELP" == "YES" ]; then
     echo "-e envfile    : environment file name"
     echo "-h            : this help text"
     echo "-m script     : python executable file"
-    echo "-p platform   : build platform"
+    echo "-p platform   : build platform (default ${PLATFORM})"
     echo "-r registry   : container registry to push image"
+    echo "-s repository : URL to the source code repository"
     exit 0
 fi
-
-
 
 # The directory where the flask app is running, we'll need this later to copy some templates
 SERVICE_DIR=$(pwd)
