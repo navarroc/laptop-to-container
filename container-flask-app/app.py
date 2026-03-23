@@ -46,6 +46,8 @@ def index():
             args['e'] = selected_envfile
             if selected_envfile.endswith((".yml", ".yaml")):
                 build_type = "conda"
+            elif selected_envfile.endswith(".lock"):
+                build_type = "rproj"
         if selected_imgtag is not None:
             args['d'] = selected_imgtag
         if selected_mainclass is not None:
@@ -70,12 +72,14 @@ def index():
 def run_bash_script(args, build_type):
     global script_running
     script_running = True
-    print("Run bash script")
+    print("Run bash script, build type is " + build_type)
     command = ["bash"]
     if build_type == "pip":
-        command.append('./create_docker_pip.sh')
-    else:
-        command.append('./create_docker.sh')
+        command.append('../create_docker_pip.sh')
+    elif build_type == "conda":
+        command.append('../create_docker.sh')
+    elif build_type == "rproj":
+        command.append('../create_docker_r.sh')
 
     for flag, value in args.items():
         if len(flag) == 1:
