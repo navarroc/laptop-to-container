@@ -2,7 +2,7 @@
 
 pip_docker_template() {
 cat <<'EOF'
-FROM python:{{ PYTHON_VERSION }}-slim-buster
+FROM python:{{ PYTHON_VERSION }}-slim
 
 WORKDIR /app
 
@@ -69,11 +69,14 @@ DOCKER_TAG=""
 SERVER=""
 GIT_URL=""
 
+# Users can override this by specifying it as an argument
+MIN_PYTHON="3.10"
+
 # Users can optionally try to add a .dockerignore if builds fail because of
 # flat structured files with multiple folders - it confuses the pip build
 ADD_DOCKER_IGNORE=false
 
-while getopts "a:d:e:h:im:p:r:s:" opt; do
+while getopts "a:d:e:f:him:p:r:s:" opt; do
     case $opt in
         a)
             APP_DIR="$OPTARG"
@@ -83,6 +86,9 @@ while getopts "a:d:e:h:im:p:r:s:" opt; do
 	          ;;
         e)
             APP_ENV_FILE="$OPTARG"
+	          ;;
+        f)
+            MIN_PYTHON="$OPTARG"
 	          ;;
         h)
             HELP=YES
@@ -112,11 +118,13 @@ if [ "$HELP" == "YES" ]; then
     echo "-a directory  : directory of the source code"
     echo "-d tag        : docker tag for the image."
     echo "-e envfile    : environment file name"
+    echo "-f python     : python version to use (default ${MIN_PYTHON})"
     echo "-h            : this help text"
     echo "-i            : add .dockerignore to fix build issues"
     echo "-m script     : python executable file"
-    echo "-p platform   : build platform"
+    echo "-p platform   : build platform (default ${PLATFORM})"
     echo "-r registry   : container registry to push image"
+    echo "-s repository : URL to the source code repository"
     exit 0
 fi
 
@@ -185,7 +193,6 @@ if $ADD_DOCKER_IGNORE; then
   fi
 fi
 
-MIN_PYTHON=3.10
 if [[ "$APP_ENV_FILE" == *.toml ]]; then
     PYTHON_REQ=$(grep -E '^requires-python' pyproject.toml \
       | sed -E 's/.*= *"(.*)"/\1/')
