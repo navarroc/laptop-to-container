@@ -14,6 +14,7 @@ def index():
     selected_source = None
     selected_folder = None
     selected_envfile = None
+    selected_python = None
     selected_imgtag = None
     selected_mainclass = None
     selected_arch = None
@@ -35,6 +36,8 @@ def index():
         selected_registry = request.form.get("registry")
         # -a
         selected_folder = request.form.get("folder")
+        # -f
+        selected_python = request.form.get("minpython")
 
         args = {}
 
@@ -56,6 +59,8 @@ def index():
             args['p'] = selected_arch
         if selected_registry is not None:
             args['r'] = selected_registry
+        if selected_python is not None:
+            args['f'] = selected_python
 
         thread = threading.Thread(target=run_bash_script, args=(args, build_type))
         thread.start()
@@ -66,8 +71,9 @@ def index():
 
     return render_template("index.html", architectures=architectures, selected_arch=selected_arch,
                            selected_mainclass=selected_mainclass, selected_imgtag=selected_imgtag,
-                           selected_envfile=selected_envfile, selected_source=selected_source,
-                           selected_registry=selected_registry, selected_folder=selected_folder)
+                           selected_envfile=selected_envfile, selected_python=selected_python,
+                           selected_source=selected_source, selected_registry=selected_registry,
+                           selected_folder=selected_folder)
 
 def run_bash_script(args, build_type):
     global script_running

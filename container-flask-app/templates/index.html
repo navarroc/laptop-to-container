@@ -42,6 +42,10 @@
                                 <input type="text" name="envfile" placeholder="Environment file name">
                             </div>
                             <div class="mb-3">
+                                <label><strong>Python Version:</strong></label><br>
+                                <input type="text" name="minpython" placeholder="Python Version, if applicable">
+                            </div>
+                            <div class="mb-3">
                                 <label><strong>Image tag:</strong></label><br>
                                 <input type="text" name="imgtag" placeholder="Image tag">
                             </div>
@@ -81,6 +85,9 @@
                             </div>
                             <div class="mb-3">
                                 <p><strong>Environment File:</strong> {{ selected_envfile }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <p><strong>Python Version:</strong> {{ selected_python }}</p>
                             </div>
                             <div class="mb-3">
                                 <p><strong>Image tag:</strong> {{ selected_imgtag }}</p>
