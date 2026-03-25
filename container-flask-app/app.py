@@ -57,9 +57,9 @@ def index():
             args['m'] = selected_mainclass
         if selected_arch is not None:
             args['p'] = selected_arch
-        if selected_registry is not None:
+        if selected_registry is not None and selected_registry != "":
             args['r'] = selected_registry
-        if selected_python is not None:
+        if selected_python is not None and selected_python != "":
             args['f'] = selected_python
 
         thread = threading.Thread(target=run_bash_script, args=(args, build_type))
