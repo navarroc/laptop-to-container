@@ -30,7 +30,7 @@
                     <div class="card-body">
                         <form method="POST">
                             <div class="mb-3">
-                                <label><strong>Source Code Repository:</strong></label><br>
+                                <label><strong>Source Code Repository*:</strong></label><br>
                                 <input type="text" name="source" placeholder="Source code repository">
                             </div>
                             <div class="mb-3">
@@ -38,7 +38,7 @@
                                 <input type="text" name="folder" placeholder="Source folder">
                             </div>
                             <div class="mb-3">
-                                <label><strong>Environment File:</strong></label><br>
+                                <label><strong>Environment File*:</strong></label><br>
                                 <input type="text" name="envfile" placeholder="Environment file name">
                             </div>
                             <div class="mb-3">
@@ -46,15 +46,15 @@
                                 <input type="text" name="minpython" placeholder="Python Version, if applicable">
                             </div>
                             <div class="mb-3">
-                                <label><strong>Image tag:</strong></label><br>
+                                <label><strong>Image tag*:</strong></label><br>
                                 <input type="text" name="imgtag" placeholder="Image tag">
                             </div>
                             <div class="mb-3">
-                                <label><strong>Main class:</strong></label><br>
+                                <label><strong>Main class*:</strong></label><br>
                                 <input type="text" name="mainclass" placeholder="Main class">
                             </div>
                             <div class="mb-3">
-                                <label><strong>Select Architecture:</strong></label><br>
+                                <label><strong>Select Architecture*:</strong></label><br>
                                 <select name="arch">
                                     <option value="" disabled selected>Select an architecture</option>
                                     {% for arch in architectures %}
@@ -70,6 +70,7 @@
                         </form>
                     </div>
                 </div>
+                <label><strong>* Required</strong></label>
             </div>
             <div class="col-md-6">
                 <div class="card">
