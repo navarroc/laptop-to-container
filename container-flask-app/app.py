@@ -14,6 +14,7 @@ def index():
     selected_source = None
     selected_folder = None
     selected_envfile = None
+    selected_python = None
     selected_imgtag = None
     selected_mainclass = None
     selected_arch = None
@@ -35,6 +36,8 @@ def index():
         selected_registry = request.form.get("registry")
         # -a
         selected_folder = request.form.get("folder")
+        # -f
+        selected_python = request.form.get("minpython")
 
         args = {}
 
@@ -46,14 +49,18 @@ def index():
             args['e'] = selected_envfile
             if selected_envfile.endswith((".yml", ".yaml")):
                 build_type = "conda"
+            elif selected_envfile.endswith(".lock"):
+                build_type = "rproj"
         if selected_imgtag is not None:
             args['d'] = selected_imgtag
         if selected_mainclass is not None:
             args['m'] = selected_mainclass
         if selected_arch is not None:
             args['p'] = selected_arch
-        if selected_registry is not None:
+        if selected_registry is not None and selected_registry != "":
             args['r'] = selected_registry
+        if selected_python is not None and selected_python != "":
+            args['f'] = selected_python
 
         thread = threading.Thread(target=run_bash_script, args=(args, build_type))
         thread.start()
@@ -64,18 +71,21 @@ def index():
 
     return render_template("index.html", architectures=architectures, selected_arch=selected_arch,
                            selected_mainclass=selected_mainclass, selected_imgtag=selected_imgtag,
-                           selected_envfile=selected_envfile, selected_source=selected_source,
-                           selected_registry=selected_registry, selected_folder=selected_folder)
+                           selected_envfile=selected_envfile, selected_python=selected_python,
+                           selected_source=selected_source, selected_registry=selected_registry,
+                           selected_folder=selected_folder)
 
 def run_bash_script(args, build_type):
     global script_running
     script_running = True
-    print("Run bash script")
+    print("Run bash script, build type is " + build_type)
     command = ["bash"]
     if build_type == "pip":
-        command.append('./create_docker_pip.sh')
-    else:
-        command.append('./create_docker.sh')
+        command.append('../create_docker_pip.sh')
+    elif build_type == "conda":
+        command.append('../create_docker.sh')
+    elif build_type == "rproj":
+        command.append('../create_docker_r.sh')
 
     for flag, value in args.items():
         if len(flag) == 1:

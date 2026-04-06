@@ -30,27 +30,35 @@
                     <div class="card-body">
                         <form method="POST">
                             <div class="mb-3">
-                                <label><strong>Source Code Repository:</strong></label><br>
+                                <label title="URL to your source code repository">
+                                    <strong>Source Code Repository*:</strong></label><br>
                                 <input type="text" name="source" placeholder="Source code repository">
                             </div>
                             <div class="mb-3">
-                                <label><strong>Source Folder:</strong></label><br>
+                                <label title="Directory of the source code. Leave blank if at the root of the repository."><strong>Source Folder:</strong></label><br>
                                 <input type="text" name="folder" placeholder="Source folder">
                             </div>
                             <div class="mb-3">
-                                <label><strong>Environment File:</strong></label><br>
+                                <label title="Name of the Python or R environment file."><strong>Environment File*:</strong></label><br>
                                 <input type="text" name="envfile" placeholder="Environment file name">
                             </div>
                             <div class="mb-3">
-                                <label><strong>Image tag:</strong></label><br>
+                                <label title="Python version to use, if applicable (default is 3.10).">
+                                    <strong>Python Version:</strong></label><br>
+                                <input type="text" name="minpython" placeholder="Python Version, if applicable">
+                            </div>
+                            <div class="mb-3">
+                                <label title="Tag for the container image."><strong>Image tag*:</strong></label><br>
                                 <input type="text" name="imgtag" placeholder="Image tag">
                             </div>
                             <div class="mb-3">
-                                <label><strong>Main class:</strong></label><br>
+                                <label title="Executable file for your script.">
+                                    <strong>Main class*:</strong></label><br>
                                 <input type="text" name="mainclass" placeholder="Main class">
                             </div>
                             <div class="mb-3">
-                                <label><strong>Select Architecture:</strong></label><br>
+                                <label title="Build platform (default is linux/amd64).">
+                                    <strong>Select Architecture*:</strong></label><br>
                                 <select name="arch">
                                     <option value="" disabled selected>Select an architecture</option>
                                     {% for arch in architectures %}
@@ -59,13 +67,15 @@
                                 </select>
                             </div>
                             <div class="mb-3">
-                                <label><strong>Container Registry</strong></label><br>
+                                <label title="Container registry to push image. Leave blank to just build the image.">
+                                    <strong>Container Registry</strong></label><br>
                                 <input type="text" name="registry" placeholder="Container Registry">
                             </div>
                             <button type="submit">Submit</button>
                         </form>
                     </div>
                 </div>
+                <label><strong>* Required</strong></label>
             </div>
             <div class="col-md-6">
                 <div class="card">
@@ -81,6 +91,9 @@
                             </div>
                             <div class="mb-3">
                                 <p><strong>Environment File:</strong> {{ selected_envfile }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <p><strong>Python Version:</strong> {{ selected_python }}</p>
                             </div>
                             <div class="mb-3">
                                 <p><strong>Image tag:</strong> {{ selected_imgtag }}</p>
@@ -119,3 +132,4 @@ updateStatus();
 </script>
 </body>
 </html>
+
