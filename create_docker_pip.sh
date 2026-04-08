@@ -133,17 +133,21 @@ SERVICE_DIR=$(pwd)
 
 # Create a temporary directory and store its path in a variable
 TEMP_DIR=$(mktemp -d)
-
 # Clone the repository into the temporary folder
 cd $TEMP_DIR
-git clone $GIT_URL
 
-# Find the location of the git project
-GIT_FOLDER=$(basename -s .git "$GIT_URL")
-PROJECT_PATH="$TEMP_DIR/$GIT_FOLDER"
-
-# Move into the git project location
-cd $GIT_FOLDER
+if [[ $GIT_URL == http* ]]; then
+  echo "starts with http"
+  git clone $GIT_URL
+  # Find the location of the git project
+  GIT_FOLDER=$(basename -s .git "$GIT_URL")
+  PROJECT_PATH="$TEMP_DIR/$GIT_FOLDER"
+  # Move into the git project location
+  cd $GIT_FOLDER
+else
+  echo "does not start with http"
+  PROJECT_PATH=$GIT_URL
+fi
 
 #DOCKER_FILE="Dockerfile"
 APP_DIR_PATH=""
@@ -204,6 +208,9 @@ fi
 
 # Add minimum python to Dockerfile
 sed -i -e "s|{{ PYTHON_VERSION }}|$MIN_PYTHON|g" Dockerfile
+
+# TODO - if the source is local, we are copying the run_tool.sh script into
+# the location - this could be done differently so we aren't altering the location
 
 # Create and update the run script with user specified parameters about their application
 # The run script manages activating the environment in the container
