@@ -199,7 +199,7 @@ sed -i -e "s|{{ R_VERSION }}|$MIN_R_VERSION|g" Dockerfile
 
 # Add R packages to Dockerfile
 
-R_LIBRARIES=$(grep -rE "^[^#]*library\(([^)]+)\)" . --include="*.R" | \
+R_LIBRARIES=$(grep -rE "^[^#]*library\(([^)]+)\)" ${APP_DIR_PATH} --include="*.R" | \
 sed -E 's/.*library\(([^)]+)\).*/\1/' | \
 sed "s/['\"]//g" | sort | uniq | \
 awk 'BEGIN {printf "install.packages(c("} {printf (NR==1 ? "" : ", ") "\047" $0 "\047"} END {print "))"}')
