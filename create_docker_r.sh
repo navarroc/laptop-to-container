@@ -135,14 +135,20 @@ TEMP_DIR=$(mktemp -d)
 
 # Clone the repository into the temporary folder
 cd $TEMP_DIR
-git clone $GIT_URL
 
-# Find the location of the git project
-GIT_FOLDER=$(basename -s .git "$GIT_URL")
-PROJECT_PATH="$TEMP_DIR/$GIT_FOLDER"
+if [[ $GIT_URL == http* ]]; then
+  echo "Build from remote repository"
+  git clone $GIT_URL
 
-# Move into the git project location
-cd $GIT_FOLDER
+  # Find the location of the git project
+  GIT_FOLDER=$(basename -s .git "$GIT_URL")
+  PROJECT_PATH="$TEMP_DIR/$GIT_FOLDER"
+
+  # Move into the git project location
+  cd $GIT_FOLDER
+else
+  echo "Build from local source folder"
+  PROJECT_PATH=$GIT_URL
 
 #DOCKER_FILE="Dockerfile"
 APP_DIR_PATH=""

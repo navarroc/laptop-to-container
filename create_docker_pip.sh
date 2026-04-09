@@ -137,7 +137,7 @@ TEMP_DIR=$(mktemp -d)
 cd $TEMP_DIR
 
 if [[ $GIT_URL == http* ]]; then
-  echo "starts with http"
+  echo "Build from remote repository"
   git clone $GIT_URL
   # Find the location of the git project
   GIT_FOLDER=$(basename -s .git "$GIT_URL")
@@ -145,7 +145,7 @@ if [[ $GIT_URL == http* ]]; then
   # Move into the git project location
   cd $GIT_FOLDER
 else
-  echo "does not start with http"
+  echo "Build from local source folder"
   PROJECT_PATH=$GIT_URL
 fi
 
