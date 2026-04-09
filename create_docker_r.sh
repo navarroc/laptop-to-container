@@ -149,6 +149,7 @@ if [[ $GIT_URL == http* ]]; then
 else
   echo "Build from local source folder"
   PROJECT_PATH=$GIT_URL
+fi
 
 #DOCKER_FILE="Dockerfile"
 APP_DIR_PATH=""
