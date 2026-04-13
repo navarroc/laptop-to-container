@@ -135,14 +135,21 @@ TEMP_DIR=$(mktemp -d)
 
 # Clone the repository into the temporary folder
 cd $TEMP_DIR
-git clone $GIT_URL
 
-# Find the location of the git project
-GIT_FOLDER=$(basename -s .git "$GIT_URL")
-PROJECT_PATH="$TEMP_DIR/$GIT_FOLDER"
+if [[ $GIT_URL == http* ]]; then
+  echo "Build from remote repository"
+  git clone $GIT_URL
 
-# Move into the git project location
-cd $GIT_FOLDER
+  # Find the location of the git project
+  GIT_FOLDER=$(basename -s .git "$GIT_URL")
+  PROJECT_PATH="$TEMP_DIR/$GIT_FOLDER"
+
+  # Move into the git project location
+  cd $GIT_FOLDER
+else
+  echo "Build from local source folder"
+  PROJECT_PATH=$GIT_URL
+fi
 
 #DOCKER_FILE="Dockerfile"
 APP_DIR_PATH=""
@@ -192,7 +199,7 @@ sed -i -e "s|{{ R_VERSION }}|$MIN_R_VERSION|g" Dockerfile
 
 # Add R packages to Dockerfile
 
-R_LIBRARIES=$(grep -rE "^[^#]*library\(([^)]+)\)" . --include="*.R" | \
+R_LIBRARIES=$(grep -rE "^[^#]*library\(([^)]+)\)" ${APP_DIR_PATH} --include="*.R" | \
 sed -E 's/.*library\(([^)]+)\).*/\1/' | \
 sed "s/['\"]//g" | sort | uniq | \
 awk 'BEGIN {printf "install.packages(c("} {printf (NR==1 ? "" : ", ") "\047" $0 "\047"} END {print "))"}')
