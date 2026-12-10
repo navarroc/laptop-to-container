@@ -54,6 +54,9 @@ export DOCKER_BUILDKIT=1
 # use DEBUG=echo ./create_docker.sh to print all commands
 export DEBUG=${DEBUG:-""}
 
+# By default, temporary files are removed. Set cleanup to false to prevent removing the temporary build directory
+CLEANUP="${CLEANUP:-true}"
+
 # TODO add more documentation
 APP_DIR=""
 APP_MAIN=""
@@ -150,7 +153,7 @@ if [[ ! -z "$APP_DIR" ]]; then
 	      APP_DIR_PATH="$PROJECT_PATH/$APP_DIR"
     fi
 else
-    echo "set app dir path to git director"
+    echo "set app dir path to git directory"
     APP_DIR_PATH="$PROJECT_PATH/"
 fi
 
@@ -233,5 +236,10 @@ else
 fi
 
 # Clean up temporary directory
-echo "Removing temporary directory $TEMP_DIR"
-rm -rf $TEMP_DIR
+if [[ "$CLEANUP" == "true" ]]; then
+  echo "Removing temporary directory $TEMP_DIR"
+  rm -rf $TEMP_DIR
+else
+  echo "Not cleaning up temporary folder. You can find the temporary files in $TEMP_DIR"
+fi
+
