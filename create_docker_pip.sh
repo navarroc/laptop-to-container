@@ -55,6 +55,9 @@ export DOCKER_BUILDKIT=1
 # use DEBUG=echo ./create_docker.sh to print all commands
 export DEBUG=${DEBUG:-""}
 
+# By default, temporary files are removed. Set cleanup to false to prevent removing the temporary build directory
+CLEANUP="${CLEANUP:-true}"
+
 # TODO add more documentation
 APP_DIR=""
 APP_MAIN=""
@@ -93,8 +96,8 @@ while getopts "a:d:e:f:him:p:r:s:" opt; do
         h)
             HELP=YES
 	          ;;
-	      i)
-	          ADD_DOCKER_IGNORE=true
+        i)
+            ADD_DOCKER_IGNORE=true
 	          ;;
         m)
             APP_MAIN="$OPTARG"
@@ -248,5 +251,10 @@ else
 fi
 
 # Clean up temporary directory
-echo "Removing temporary directory $TEMP_DIR"
-rm -rf $TEMP_DIR
+if [[ "$CLEANUP" == "true" ]]; then
+  echo "Removing temporary directory $TEMP_DIR"
+  rm -rf $TEMP_DIR
+else
+  echo "Not cleaning up temporary folder. You can find the temporary files in $TEMP_DIR"
+fi
+
