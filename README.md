@@ -56,7 +56,9 @@ script are described below:
 | `-s`      | GIT repository URL or local repository path                 | `None`        |
 
 To try this out, you can follow any of the examples below. We'll show how you can build from both local source as well
-as a remote GIT repository. 
+as a remote GIT repository. The local source examples assume you have cloned the
+[l2c-examples](https://github.com/navarroc/l2c-examples) repository; replace `/path/to/l2c-examples` with the location
+of your clone.
 
 There are two ways to build from local source using the create_docker.sh script. The first example shows how you can give the full path to 
 where the source code is located. If you do that, all other inputs should be relative to that location. The second example 
@@ -65,16 +67,16 @@ useful if you have a monorepo with several projects.
 
 Using example-1, here is how we can specify the full path to the project we want to build:
 ```bash
-./create_docker.sh -d l2c-example-1:arm64 -e environment.yml -p linux/arm64 -m example1.py -s /home/cnavarro/git/l2c-examples/example-1
+./create_docker.sh -d l2c-example-1:arm64 -e environment.yml -p linux/arm64 -m example1.py -s /path/to/l2c-examples/example-1
 ```
 
-This tells the script that the source code is located in /home/cnavarro/git/l2c-examples/example-1 and all other inputs like the environment.yaml
+This tells the script that the source code is located in /path/to/l2c-examples/example-1 and all other inputs like the environment.yaml
 and the example1.py file will be found relative to that full path. 
 
 Alternatively, we could have passed the path to the parent folder since we have multiple examples in l2c-examples. The next example shows how
 you can specify full path to the root folder of the project we want to build:
 ```bash
-./create_docker.sh -a example-1 -d l2c-example-1:arm64 -e environment.yml -p linux/arm64 -m example1.py -s /home/cnavarro/git/l2c-examples
+./create_docker.sh -a example-1 -d l2c-example-1:arm64 -e environment.yml -p linux/arm64 -m example1.py -s /path/to/l2c-examples
 ```
 
 In this case, we left off "example-1" from the source repository path. The script will automatically append the example-1 to the source path
@@ -95,7 +97,7 @@ Note - if you don't have an arm64 system, build for linux/amd64 and re-run the e
 
 Example-2 from local source:
 ```bash
-./create_docker.sh -a example-2 -d l2c-example-2:amd64 -p linux/amd64 -e environment.yml -m example2.py -s /home/cnavarro/git/l2c-examples
+./create_docker.sh -a example-2 -d l2c-example-2:amd64 -p linux/amd64 -e environment.yml -m example2.py -s /path/to/l2c-examples
 ```
 
 Example-2 from remote git source:
@@ -105,7 +107,7 @@ Example-2 from remote git source:
 
 Example-3 from local source:
 ```bash
-./create_docker.sh -a example-3 -d l2c-example-3:amd64 -p linux/amd64 -e environment.yml -m example3.py -s /home/cnavarro/git/l2c-examples
+./create_docker.sh -a example-3 -d l2c-example-3:amd64 -p linux/amd64 -e environment.yml -m example3.py -s /path/to/l2c-examples
 ```
 
 Example-3 from remote git source:
@@ -117,7 +119,7 @@ Example-4 is deprecated since it is a duplicate of example-3 and is no longer ne
 
 Example-5 From local source:
 ```bash
-./create_docker.sh -a example-5 -d l2c-example-5:amd64 -e environment.yml -m neural_style/neural_style.py  -s /home/cnavarro/git/l2c-examples
+./create_docker.sh -a example-5 -d l2c-example-5:amd64 -e environment.yml -m neural_style/neural_style.py  -s /path/to/l2c-examples
 ```
 From remote git source:
 ```bash
@@ -179,7 +181,7 @@ using LinearRegression that don't need CUDA.
 As with the previous, to build example-6 from local source, do the following:
 
 ```bash
-./create_docker_pip.sh -a example-6 -d l2c-example-6:arm64 -e requirements.txt -p linux/arm64 -m example6.py -s /home/cnavarro/git/l2c-examples
+./create_docker_pip.sh -a example-6 -d l2c-example-6:arm64 -e requirements.txt -p linux/arm64 -m example6.py -s /path/to/l2c-examples
 ```
 
 To build this same example by checking out the GIT repository, do the following:
@@ -191,7 +193,7 @@ To build this same example by checking out the GIT repository, do the following:
 To build example-7 from local source, do the following:
 
 ```bash
-./create_docker_pip.sh -a example-7 -d l2c-example-7:amd64 -e requirements.txt -p linux/amd64 -m example7.py -s /home/cnavarro/git/l2c-examples
+./create_docker_pip.sh -a example-7 -d l2c-example-7:amd64 -e requirements.txt -p linux/amd64 -m example7.py -s /path/to/l2c-examples
 ```
 
 To build the same example by checking out the GIT repository, do the following:
