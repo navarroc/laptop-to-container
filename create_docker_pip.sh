@@ -96,8 +96,8 @@ while getopts "a:d:e:f:him:p:r:s:" opt; do
         h)
             HELP=YES
 	          ;;
-	      i)
-	          ADD_DOCKER_IGNORE=true
+        i)
+            ADD_DOCKER_IGNORE=true
 	          ;;
         m)
             APP_MAIN="$OPTARG"

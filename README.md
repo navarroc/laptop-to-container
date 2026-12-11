@@ -50,7 +50,6 @@ script are described below:
 | `-d`      | Tag for generated docker image                              | `latest`      |
 | `-e`      | Name of the environment yaml file in the source code folder | `N/A`         |
 | `-h`      | Print help                                                  | `N/A`         |
-| `-i`      | Add optional .dockerignore that will ignore /data folders   | `N/A`         |
 | `-m`      | Python file containing the main method                      | `N/A`         |
 | `-p`      | Build platform                                              | `linux/amd64` |
 | `-r`      | Registry to publish the container image                     | `None`        |
@@ -166,8 +165,9 @@ The inputs to this script are described below:
 | `-a`      | Path to the source code folder in the repository                                   | `N/A`         |
 | `-d`      | Tag for generated docker image                                                     | `latest`      |
 | `-e`      | Name of the pip environment file in the source code folder (e.g. requirements.txt) | `N/A`         |
+| `-f`      | Python version to build with                                                       | `3.10`        |
 | `-h`      | Print help                                                                         | `N/A`         |
-| `-i`      | Add optional .dockerignore that will ignore /data folders   | `N/A`         |
+| `-i`      | Add optional .dockerignore that will ignore extra folders like /data folders       | `N/A`         |
 | `-m`      | Python file containing the main method                                             | `N/A`         |
 | `-p`      | Build platform                                                                     | `linux/amd64` |
 | `-r`      | Registry to publish the container image                                            | `None`        |

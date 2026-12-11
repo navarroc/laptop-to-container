@@ -97,9 +97,9 @@ while getopts "a:c:d:e:hm:p:r:s:" opt; do
         r)
             SERVER="$OPTARG"
 	          ;;
-	      s)
+        s)
             GIT_URL="$OPTARG"
-	           ;;
+              ;;
     esac
 done
 
