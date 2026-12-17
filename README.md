@@ -216,6 +216,36 @@ export CLEANUP=false
 This will prevent the script from cleaning up the temporary directory where it created the Dockerfile. This may be a good starting point if you need
 to customize the Dockerfile for specific project needs.
 
+### Running the Web Application in a Container
+
+The Flask application in container-flask-app provides a web form for running the Conda, Pip and R build scripts. To build
+a container image for it, run the following command from the root of the repository:
+
+```bash
+docker build -t l2c-flask-app -f container-flask-app/Dockerfile .
+```
+
+The application builds images using the Docker Engine on your machine, so the Docker socket needs to be mounted when
+running the container:
+
+```bash
+docker run --rm -p 127.0.0.1:5000:5000 -v /var/run/docker.sock:/var/run/docker.sock l2c-flask-app
+```
+
+You can then open http://localhost:5000 in your browser. Images you build will show up in `docker images` on your machine.
+
+Note - access to the Docker socket is equivalent to root access on your machine and the application has no login, so the
+command above only makes it available from your own machine. Don't expose it on a public network.
+
+To build from local source, the source folder also needs to be mounted. Add the following to the `docker run` command and
+enter `/source` as the Source Code Repository in the form:
+
+```
+-v /path/to/l2c-examples:/source
+```
+
+The build script adds a run_tool.sh file to the source folder, which will be owned by root.
+
 The next section will talk about how you can run the examples on the different Campus systems (currently IL Campus Cluster, Delta, and Delta AI). 
 
 ### Running on Campus Cluster, Delta or DeltaAI
