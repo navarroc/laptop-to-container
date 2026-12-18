@@ -12,7 +12,8 @@ them on the different Campus systems.
 
 ## Prerequisites
 
-- Docker Engine with multiplatform builder
+- Docker Engine with multiplatform builder (Docker 23 or newer, or Docker Desktop, since create_docker.sh uses
+  `--build-context`)
 
 You can check which platforms you can build by running the following command:
 
@@ -43,17 +44,33 @@ After running that command, run the --bootstrap command and you're all set.
 The create_docker.sh script is used for building containers for python projects that use Conda. The inputs to this 
 script are described below:
 
-| Parameter | Description                                                 | Default       |
-|-----------|-------------------------------------------------------------|---------------|
-| `-a`      | Path to the source code folder in the repository            | `N/A`         |
-| `-c`      | CUDA version to use                                         | `11.8`        |
-| `-d`      | Tag for generated docker image                              | `latest`      |
-| `-e`      | Name of the environment yaml file in the source code folder | `N/A`         |
-| `-h`      | Print help                                                  | `N/A`         |
-| `-m`      | Python file containing the main method                      | `N/A`         |
-| `-p`      | Build platform                                              | `linux/amd64` |
-| `-r`      | Registry to publish the container image                     | `None`        |
-| `-s`      | GIT repository URL or local repository path                 | `None`        |
+| Parameter | Description                                                                                  | Required | Default         |
+|-----------|----------------------------------------------------------------------------------------------|----------|-----------------|
+| `-s`      | GIT repository URL or local source folder (see below)                                        | Yes      | `N/A`           |
+| `-e`      | Name of the conda environment yaml file, relative to the app folder                         | Yes      | `N/A`           |
+| `-m`      | Python file containing the main method, relative to the app folder                          | Yes      | `N/A`           |
+| `-d`      | Name and tag for the generated docker image, e.g. `l2c-example-1:amd64`                      | Yes      | `N/A`           |
+| `-a`      | Sub-folder of the source that contains the app                                               | No       | the source root |
+| `-c`      | CUDA version to use                                                                          | No       | `11.8`          |
+| `-p`      | Build platform                                                                               | No       | `linux/amd64`   |
+| `-r`      | Registry to publish the container image                                                      | No       | `None`          |
+| `-h`      | Print help                                                                                   | No       | `N/A`           |
+
+Notes on the inputs:
+
+- `-s` accepts a local folder, which can be a relative path such as `.` or `../my-project`, or a GIT repository
+  address starting with `https://`, `ssh://`, `git://` or `file://`, or an SSH address such as
+  `git@github.com:org/repo.git`. A remote repository is cloned into a temporary folder.
+- The "app folder" is the `-s` folder, or the `-a` sub-folder inside it when `-a` is given. The script checks that the
+  app folder, the `-e` environment file and the `-m` python file all exist before building.
+- The environment file must have a `name:` entry, such as `name: my-env`, using only letters, numbers, `.`, `_` and `-`.
+  The container activates that environment before running your python file.
+- Your project folder is not modified. The script removes platform-specific build strings from a copy of the
+  environment file (for example `numpy=1.26.4=py311h64a7726_0` becomes `numpy=1.26.4`, while pip pins such as
+  `torch==2.1.0` are kept), and generates the `run_tool.sh` start-up script in a temporary folder. Both are added to
+  the image during the build.
+- The script exits with a non-zero exit code if any step fails. If the docker build fails, nothing is pushed to the
+  registry.
 
 To try this out, you can follow any of the examples below. We'll show how you can build from both local source as well
 as a remote GIT repository. The local source examples assume you have cloned the
@@ -102,7 +119,7 @@ Example-2 from local source:
 
 Example-2 from remote git source:
 ```bash
-./create_docker.sh -a example-2 -d l2c-example-2:arm64 -e environment.yml -p linux/amd64 -m example1.py -s https://github.com/navarroc/l2c-examples
+./create_docker.sh -a example-2 -d l2c-example-2:amd64 -e environment.yml -p linux/amd64 -m example2.py -s https://github.com/navarroc/l2c-examples
 ```
 
 Example-3 from local source:
@@ -214,7 +231,9 @@ If you are trying the use the scripts to containerize your projects and are havi
 export CLEANUP=false
 
 This will prevent the script from cleaning up the temporary directory where it created the Dockerfile. This may be a good starting point if you need
-to customize the Dockerfile for specific project needs.
+to customize the Dockerfile for specific project needs. For create_docker.sh, the temporary directory also has a `build-files` folder with the
+cleaned environment file and the generated `run_tool.sh` that were added to the image. The script prints the location of the temporary directory
+when it finishes, including when it stops because of an error.
 
 The next section will talk about how you can run the examples on the different Campus systems (currently IL Campus Cluster, Delta, and Delta AI). 
 
